@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LifecycleAI – Product Lifecycle MVP</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--line:#e4e7ee;--text:#1b2233;--muted:#667085;--pri:#4f46e5;--pri2:#eef2ff;--red:#c4261d;--green:#067647;--amber:#a15c07;--side:#171c2e}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0}h3{font-size:14px;margin:0 0 6px}
+a{color:var(--pri);text-decoration:none}
+.layout{display:flex;min-height:100vh}
+.side{width:230px;background:var(--side);color:#cdd3e3;padding:18px 12px;flex:none;position:sticky;top:0;height:100vh}
+.brand{font-weight:700;color:#fff;font-size:17px;padding:0 8px 18px}
+.side a{display:flex;justify-content:space-between;color:#cdd3e3;padding:10px 12px;border-radius:8px;margin-bottom:3px}
+.side a:hover{background:#252b42}.side a.on{background:var(--pri);color:#fff}
+.pill{background:#f04438;color:#fff;border-radius:20px;font-size:11px;padding:0 7px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;position:sticky;top:0;z-index:5}
+.top .right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.top select{width:auto;max-width:100%}
+.menu{display:none}
+.content{padding:22px 24px 60px;max-width:1400px;width:100%}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:4px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card>.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.two{display:grid;gap:16px;grid-template-columns:1fr 1fr}.two>.card{min-width:0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:block;color:var(--text)}
+.stat b{display:block;font-size:26px}.stat span{color:var(--muted);font-size:12.5px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid #cfd4e0;background:#fff;color:var(--text);border-radius:8px;padding:7px 13px;cursor:pointer;display:inline-block}
+button:hover:not(:disabled),.btn:hover{border-color:var(--pri)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.success{background:var(--green);border-color:var(--green);color:#fff}
+.danger{color:var(--red);border-color:#f3b4af}
+.sm{padding:3px 9px;font-size:12.5px}
+input,select,textarea{font:inherit;width:100%;border:1px solid #cfd4e0;border-radius:8px;padding:8px 10px;background:#fff;color:var(--text)}
+textarea{resize:vertical;min-height:66px}
+input:focus,select:focus,textarea:focus{outline:2px solid #c7d2fe;border-color:var(--pri)}
+input:disabled,select:disabled,textarea:disabled{background:#f2f4f7;color:#475467}
+.invalid{border-color:var(--red)!important;background:#fff6f5!important}
+label{display:block;font-weight:600;font-size:12.5px;margin-bottom:4px}
+.req:after{content:" *";color:var(--red)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form .full{grid-column:1/-1}
+.err{color:var(--red);font-size:13px;margin:8px 0 0;white-space:pre-line}
+.badge{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef0f4;color:#475467}
+.b-green{background:#e3f6ec;color:var(--green)}.b-amber{background:#fdf0d5;color:var(--amber)}.b-red{background:#fde8e7;color:var(--red)}.b-blue{background:var(--pri2);color:#3730a3}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs a,.tabs span{padding:9px 14px;white-space:nowrap;color:var(--muted);border-bottom:2px solid transparent}
+.tabs a.on{color:var(--pri);border-color:var(--pri);font-weight:600}
+.tabs span{opacity:.45;cursor:not-allowed}
+.note{border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid;white-space:pre-line}
+.n-info{background:var(--pri2);border-color:#c7d2fe}.n-warn{background:#fdf6e6;border-color:#f5d58b}.n-ok{background:#ecfbf2;border-color:#a9e5c3}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.bar{height:8px;background:#e9ebf2;border-radius:8px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--pri)}
+.list{list-style:none;margin:0;padding:0}.list li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.overlay{position:fixed;inset:0;background:rgba(15,20,35,.5);display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;z-index:50;overflow-y:auto}
+.modal{background:#fff;border-radius:14px;width:560px;max-width:100%;padding:20px}
+.modal.wide{width:820px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.toasts{position:fixed;right:14px;bottom:14px;z-index:99;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 28px)}
+.toast{background:var(--green);color:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 6px 20px #0003;max-width:420px}
+.toast.bad{background:var(--red)}
+[hidden]{display:none!important}
+.step>div{min-width:0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmp>div{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}@media(max-width:640px){.cmp{grid-template-columns:1fr}}
+.del{background:#fdecec;color:#9b1c1c;text-decoration:line-through}.ins{background:#e7f6ec;color:#14532d}.del,.ins{border-radius:4px;padding:1px 4px}
+.msel{border:1px solid var(--line);border-radius:8px;background:#fff}.msel summary{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;cursor:pointer;list-style:none}.msel summary::-webkit-details-marker{display:none}.msel[data-off]{opacity:.55;pointer-events:none}.msel .checks{border:0;border-top:1px solid var(--line);border-radius:0}
+.xl{border:1px solid #cfd8d3;border-radius:10px;overflow:hidden;background:#fff}.xlbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#217346;color:#fff;padding:8px 12px;font-size:13px}.xlbar b{font-weight:600}
+.xlw{overflow:auto;max-height:70vh}.xlt{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.xlt th,.xlt td{border-right:1px solid #e1e5ea;border-bottom:1px solid #e1e5ea;padding:5px 8px;vertical-align:top;white-space:pre-wrap;word-break:break-word}
+.xlt thead th{position:sticky;background:#f3f5f7;color:#344054;z-index:2}.xlt thead tr.cl th{top:0;height:22px;padding:2px 8px;font-weight:500;color:#6b7280;text-align:center}.xlt thead tr.hd th{top:23px;font-weight:700;white-space:nowrap}
+.xlt .rn{position:sticky;left:0;background:#f3f5f7;color:#6b7280;text-align:center;min-width:38px;z-index:1}.xlt thead .rn{z-index:3}.xlt tbody tr:hover td{background:#f5faf7}.xlt td.sel{outline:2px solid #217346;outline-offset:-2px}.step select{max-width:100%;text-overflow:ellipsis}
+textarea.dsc{min-height:44px;resize:none;overflow:hidden}.dscrow{display:flex;gap:6px;margin-bottom:8px;align-items:flex-start}.dscrow .n{min-width:22px;padding-top:9px;color:var(--muted,#6b7280);font-size:12px}
+.files{list-style:none;margin:6px 0 0;padding:0}.files li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;font-size:13px}
+.agent{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px;margin-bottom:14px}.agent .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.agent ol{list-style:none;margin:10px 0 0;padding:0}.agent li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.agent li:last-child{border:0}.agent li .t{flex:1;min-width:160px}.agent li.run .t{font-weight:600}.agent li.wait{opacity:.55}
+@keyframes spin{to{transform:rotate(360deg)}}.spin{display:inline-block;animation:spin 1s linear infinite}
+details.rq{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:10px}
+details.rq summary{padding:11px 14px;cursor:pointer;font-weight:600}
+details.rq>div{padding:0 14px 14px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:18px 22px;background:#fcfcfe;max-height:560px;overflow:auto}
+.doc h3{margin-top:14px}
+.pre{white-space:pre-line}
+iframe.proto{width:100%;height:520px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.video{background:#101426;color:#fff;border-radius:12px;overflow:hidden;max-width:760px}
+.video .screen{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
+.video .ctl{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#1d2340;flex-wrap:wrap}
+.video .bar{flex:1;background:#39406a}
+.checks{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.checks label{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:3px 0}.checks input{width:auto;margin-top:4px}
+.filters{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.tc td{font-size:13px}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fcfcfe}.sn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;display:grid;place-items:center}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}.kv dt{color:var(--muted)}.kv dd{margin:0;white-space:pre-line}
+@media(max-width:900px){
+ .side{position:fixed;left:-250px;z-index:40;transition:left .2s}.side.open{left:0;box-shadow:0 0 0 100vw #0007}
+ .menu{display:inline-block}.two{grid-template-columns:1fr}.content{padding:16px 12px 60px}.top{padding:10px 12px}
+}
+@media(max-width:600px){.form{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.top .who{display:none}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= constants ================= */
+const KEY='plm-mvp-v2';
+const USERS={ba:{id:'ba',name:'Priya Nair',role:'BA'},po1:{id:'po1',name:'Anita Sharma',role:'PO'},po2:{id:'po2',name:'Rahul Verma',role:'PO'}};
+const ROLE_LABEL={BA:'BA / Tester',PO:'Product Owner'};
+const D=q=>{const d=q.details||{};return {descs:Array.isArray(d.descs)?d.descs:[],files:Array.isArray(d.files)?d.files:[],comment:d.comment||''}};
+const descText=q=>D(q).descs.filter(x=>x.trim()).join('\n');
+const PRIORITIES=['High','Medium','Low'];
+const REL_STATUS=['Planned','In Progress','Released','On Hold'];
+const TYPES=['Positive','Negative','Boundary','Validation','Permission','Workflow','Exception','Responsive UI','Integration'];
+const EXEC=['Not Executed','Pass','Fail','Blocked'];
+const TC_COLS=[['id','Test Case ID',14],['product','Product',22],['release','Release',20],['module','Module',22],['sprint','Sprint',18],['reqId','Requirement ID',15],['scenario','Scenario',24],['title','Title',34],['pre','Preconditions',34],['data','Test Data',28],['steps','Steps',48],['expected','Expected Result',44],['priority','Priority',10],['type','Test Type',15],['actual','Actual Result',28],['exec','Execution Status',17]];
+
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fdate=d=>{if(!d)return '—';const [y,m,x]=d.slice(0,10).split('-');return `${x}-${MON[m-1]}-${y}`};
+const nowISO=()=>new Date().toISOString();
+const stamp=d=>{const t=new Date(d);return `${String(t.getDate()).padStart(2,'0')}-${MON[t.getMonth()]}-${t.getFullYear()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function badge(s){
+ const c=/^(Approved|Completed|Pass|Released|Downloaded)$/.test(s)?'b-green':/Pending|Resubmitted|Submitted/.test(s)?'b-amber':/Changes|Fail|Blocked/.test(s)?'b-red':/Progress|Planned|Generated$/.test(s)&&s!=='Not Generated'?'b-blue':'';
+ return `<span class="badge ${c}">${esc(s)}</span>`}
+const opts=(list,sel,ph)=>(ph!==undefined?`<option value="">${esc(ph)}</option>`:'')+list.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`}).join('');
+const empty=(t,extra='')=>`<div class="empty">${esc(t)}${extra?'<div style="margin-top:10px">'+extra+'</div>':''}</div>`;
+const table=(heads,rows,msg)=>rows.length?`<div class="tw"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:empty(msg);
+const btn=(label,act,id='',cls='',extra='')=>`<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}" ${extra}>${label}</button>`;
+const field=(name,label,html,req,full)=>`<div class="${full?'full':''}"><label for="f_${name}" class="${req?'req':''}">${label}</label>${html}</div>`;
+const inp=(name,val,type='text',extra='')=>`<input id="f_${name}" name="${name}" type="${type}" value="${esc(val)}" ${extra}>`;
+const ta=(name,val,extra='')=>`<textarea id="f_${name}" name="${name}" ${extra}>${esc(val)}</textarea>`;
+const sel=(name,list,val,ph,extra='')=>`<select id="f_${name}" name="${name}" ${extra}>${opts(list,val,ph)}</select>`;
+
+/* ================= state ================= */
+let S, memoryOnly=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memoryOnly){memoryOnly=true;toast('Browser storage is unavailable. Changes will be lost on reload.',true)}}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);return}}catch(e){}S=seed();save()}
+const nextId=(k,pre,w=3)=>pre+String(++S.seq[k]).padStart(w,'0');
+const uid=p=>p+(++S.seq.u);
+const me=()=>USERS[S.user], isBA=()=>me().role==='BA';
+const prod=id=>S.products.find(x=>x.id===id), rel=id=>S.releases.find(x=>x.id===id), mod=id=>S.modules.find(x=>x.id===id), spr=id=>S.sprints.find(x=>x.id===id);
+const relsOf=p=>S.releases.filter(r=>r.productId===p), modsOf=p=>S.modules.filter(m=>m.productId===p);
+const relLabel=r=>r?`${r.name} (v${r.version})`:'';
+function findReq(rid){for(const m of S.modules){const r=m.reqs.find(q=>q.id===rid);if(r)return {m,r}}return null}
+const pending=x=>x.status==='Pending PO Approval'||x.status==='Pending Approval'||x.status==='Resubmitted';
+const productEditable=p=>isBA()&&(p.status==='Draft'||p.status==='Changes Requested');
+const moduleEditable=m=>isBA()&&prod(m.productId).status==='Approved'&&['Not Started','In Progress','Changes Requested'].includes(m.status);
+const myProducts=()=>isBA()?S.products:S.products.filter(p=>p.ownerId===S.user&&p.status!=='Draft');
+const approvedModules=()=>S.modules.filter(m=>m.status==='Approved');
+const sprintOfReq=rid=>S.sprints.find(s=>s.reqIds.includes(rid));
+function log(text,productId){S.activity.unshift({at:nowISO(),by:me().name,text,productId});S.activity=S.activity.slice(0,60)}
+const hist=(x,status,note='')=>x.history.push({at:nowISO(),by:me().name,status,note});
+
+/* ================= seed ================= */
+function details(title){const t=title.replace(/\.$/,'');return {descs:[`The system shall support: ${t}.`,'Mandatory fields are validated and a clear inline error is shown for invalid input.','After a successful save the result is shown immediately with a confirmation message.'],files:[],comment:''}}
+function seed(){
+ S={user:'ba',seq:{u:100,req:0,tc:0},products:[],releases:[],modules:[],sprints:[],testcases:[],activity:[]};
+ const at=(d,h=10)=>`2026-11-${String(d).padStart(2,'0')}T${String(h).padStart(2,'0')}:00:00.000Z`;
+ const H=(d,by,status,note='')=>({at:at(d),by,status,note});
+ const P=(id,name,desc,ownerId,status,history,feedback='')=>S.products.push({id,name,desc,ownerId,status,history,feedback});
+ P('p1','ShopEase Mobile Commerce','Mobile shopping app with account, catalog, cart and checkout journeys for retail customers.','po1','Approved',[H(2,'Priya Nair','Submitted'),H(2,'Priya Nair','Pending PO Approval'),H(4,'Anita Sharma','Approved')]);
+ P('p2','FieldTrack Service Desk','Ticketing and field-visit tracking for service engineers and dispatch teams.','po1','Pending PO Approval',[H(24,'Priya Nair','Submitted'),H(24,'Priya Nair','Pending PO Approval')]);
+ P('p3','MediBook Clinic Portal','Appointment booking and patient reminders for small clinics.','po2','Draft',[]);
+ const R=(id,productId,name,version,desc,start,target,priority,status)=>S.releases.push({id,productId,name,version,desc,start,target,priority,status});
+ R('r1','p1','MVP Launch','1.0','Core buying journey.','2026-11-02','2027-01-29','High','In Progress');
+ R('r2','p1','Offers and Wishlist','1.1','Engagement features.','2027-02-01','2027-03-31','Medium','Planned');
+ R('r3','p2','Dispatch Pilot','0.9','Pilot for one service region.','2026-12-07','2027-02-12','High','Planned');
+ R('r4','p3','Booking Beta','0.1','First clinic beta.','2027-01-11','2027-03-12','Medium','Planned');
+ const M=(id,productId,releaseId,name,titles,status,full)=>{const m={id,productId,releaseId,name,status,feedback:'',version:0,versions:[],history:[],prd:null,html:null,video:null,
+   reqs:titles.map(t=>({id:nextId('req','REQ-'),title:t,details:full?details(t):{}}))};S.modules.push(m);return m};
+ const out=m=>{m.prd={at:at(10)};m.html={at:at(10)};m.video={at:at(10)}};
+ const sub=(m,d)=>{m.version=1;m.versions.push({v:1,at:at(d),status:'Pending Approval',feedback:'',reqs:clone(m.reqs)});m.history.push(H(d,'Priya Nair','Submitted'),H(d,'Priya Nair','Pending Approval'))};
+ const decide=(m,d,st,fb='')=>{m.versions[0].status=st;m.versions[0].feedback=fb;m.status=st;m.feedback=st==='Changes Requested'?fb:'';m.history.push(H(d,'Anita Sharma',st,fb))};
+ const a=M('m1','p1','r1','User Registration & Login',['Customer can register with email and mobile number','Customer can sign in with email and password','Customer can reset a forgotten password'],'Approved',true);out(a);sub(a,12);decide(a,14,'Approved');
+ const b=M('m2','p1','r1','Product Catalog',['Customer can browse products by category','Customer can search and filter products'],'Pending Approval',true);out(b);sub(b,25);
+ const c=M('m3','p1','r1','Shopping Cart',['Customer can add and remove cart items','Customer can change item quantity'],'Changes Requested',true);out(c);sub(c,18);decide(c,20,'Changes Requested','Please define the maximum quantity per item and what happens when stock runs out.');
+ M('m4','p1','r2','Wishlist',['Customer can save products to a wishlist','Customer can move a wishlist item to the cart'],'Not Started',false);
+ M('m5','p2','r3','Ticket Management',['Dispatcher can create a service ticket','Dispatcher can assign a ticket to an engineer'],'Not Started',false);
+ M('m6','p2','r3','Engineer Visits',['Engineer can check in at a customer site'],'Not Started',false);
+ M('m7','p3','r4','Appointment Booking',['Patient can book an available slot'],'Not Started',false);
+ S.sprints.push({id:'s1',name:'Sprint 1 – Account Access',goal:'Customers can register and sign in.',start:'2026-11-23',end:'2026-12-04',status:'In Progress',moduleIds:['m1'],reqIds:['REQ-001','REQ-002']});
+ genFor(findReq('REQ-001'),S.sprints[0]);
+ S.sprints[0].dev={build:1,state:'done',step:4,fix:false,at:at(24)};
+ S.testcases.slice(0,3).forEach((t,i)=>{t.exec=['Pass','Pass','Fail'][i];t.actual=['Works as expected.','Works as expected.','Error message was not displayed.'][i]});
+ S.activity=[{at:at(25),by:'Priya Nair',text:'Submitted module "Product Catalog" for approval',productId:'p1'},{at:at(24),by:'Priya Nair',text:'Submitted product "FieldTrack Service Desk" for approval',productId:'p2'},{at:at(23),by:'Priya Nair',text:'Created sprint "Sprint 1 – Account Access"',productId:'p1'},{at:at(20),by:'Anita Sharma',text:'Requested changes on module "Shopping Cart"',productId:'p1'},{at:at(14),by:'Anita Sharma',text:'Approved module "User Registration & Login"',productId:'p1'}];
+ return S}
+
+/* ================= test case generation (simulated) ================= */
+function templates(q){
+ const t=q.title.replace(/\.$/,''), ds=D(q).descs.filter(x=>x.trim()), first=s=>(s||'').split('\n')[0]||'As described in the requirement.';
+ const d={positive:`${t} completes successfully and a confirmation is shown.`,negative:'Invalid or missing details show a clear inline error and nothing is saved.',validations:ds.find(x=>/valid|mandatory|required/i.test(x))||'Mandatory fields cannot be blank.',workflows:ds[0]||'',exception:'If the service is unavailable, a retry message is shown and entered data is kept.',dependencies:'Dependent services named in the PRD'};
+ const x=(type,scenario,data,steps,expected,priority='Medium')=>({type,scenario,title:`${scenario} – ${t}`,data,steps,expected,priority});
+ return [
+ x('Positive','Successful flow','Valid values for all fields',`1. Open the screen\n2. Enter valid details\n3. Select Save`,first(d.positive),'High'),
+ x('Negative','Invalid input is rejected','Wrong format and unregistered values',`1. Open the screen\n2. Enter invalid details\n3. Select Save`,first(d.negative),'High'),
+ x('Boundary','Field length limits','Min-1, min, max and max+1 characters',`1. Enter each boundary value\n2. Select Save`,'Values inside the limits are saved; values outside show a limit message.'),
+ x('Validation','Mandatory field validation','All mandatory fields blank; spaces only',`1. Leave mandatory fields blank\n2. Select Save`,`Each field is highlighted with an error. Rule: ${first(d.validations)}`,'High'),
+ x('Permission','Unauthorised access','User without permission',`1. Sign in as an unauthorised user\n2. Open the screen or its direct link`,'Access is denied and no data or action is exposed.','High'),
+ x('Workflow','End-to-end user workflow','Valid end-to-end data',`1. Follow the documented workflow from start to finish`,first(d.workflows),'High'),
+ x('Exception','Service failure handling','Service stopped or request timed out',`1. Simulate a service failure\n2. Complete the action`,first(d.exception)),
+ x('Responsive UI','Desktop, tablet and mobile layout','Widths 1440px, 768px, 375px',`1. Open the screen at each width\n2. Complete the action`,'No overlap, clipping or horizontal page scroll; all controls stay usable.'),
+ x('Integration','Dependent systems receive data',first(d.dependencies),`1. Complete the action\n2. Check each dependent system`,'Data reaches dependent systems once, with matching values.'),
+ x('Validation','Dropdown values and selection','Every dropdown on the screen',`1. Open each dropdown\n2. Check default, option list and order\n3. Select and change a value`,'Correct default and options are shown; the selected value is retained and saved.'),
+ x('Workflow','Buttons, enabled and disabled states','Empty form, then completed form',`1. Check every button on an empty form\n2. Complete the form\n3. Select the primary button twice quickly`,'Buttons are disabled when the action is not allowed, enable when valid, and submit only once.'),
+ x('Boundary','Empty state','Account with no records',`1. Open the screen with no data`,'A helpful empty-state message and next action are shown; no errors or blank tables.'),
+ x('Positive','Record counts','Known number of records',`1. Note the displayed count\n2. Add a record, then delete one`,'Counts match the actual records after every change.'),
+ x('Positive','Search and filters','Matching and non-matching criteria',`1. Apply each filter alone and combined\n2. Clear filters`,'Only matching records are listed; no match shows a message; clearing restores all.'),
+ x('Workflow','Save and Cancel actions','Edited values',`1. Edit values and select Cancel\n2. Edit again and select Save\n3. Reload the page`,'Cancel discards changes; Save keeps them after reload and shows a success message.'),
+ x('Negative','Error and success messages','One failing and one passing input',`1. Trigger an error\n2. Correct the input and retry`,'Error text is clear and next to the problem; it clears once fixed and a success message appears.','Low')];
+}
+function addTC(o){S.testcases.push(Object.assign({id:nextId('tc','TC-',4),actual:'',exec:'Not Executed'},o))}
+function genFor({m,r},s){
+ const have=new Set(S.testcases.filter(t=>t.reqId===r.id).map(t=>norm(t.title)));let n=0;
+ templates(r).forEach(t=>{if(have.has(norm(t.title)))return;addTC(Object.assign({productId:m.productId,releaseId:m.releaseId,moduleId:m.id,sprintId:s.id,reqId:r.id,pre:`Module "${m.name}" is deployed to the test environment and test data is available.`},t));n++});
+ return n}
+const tcRow=t=>({...t,product:prod(t.productId)?.name,release:relLabel(rel(t.releaseId)),module:mod(t.moduleId)?.name,sprint:spr(t.sprintId)?.name});
+
+/* ================= XLSX writer (stored ZIP + OOXML) ================= */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xffffffff;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function zip(files){
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ const u16=v=>[v&255,v>>>8&255],u32=v=>[...u16(v&0xffff),...u16(v>>>16)];
+ for(const [name,text] of files){
+  const n=enc.encode(name),d=enc.encode(text),c=crc32(d);
+  const common=[...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0)];
+  const local=new Uint8Array([...u32(0x04034b50),...common]);
+  central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),n);
+  parts.push(local,n,d);off+=local.length+n.length+d.length}
+ const size=central.reduce((a,b)=>a+b.length,0);
+ return [...parts,...central,new Uint8Array([...u32(0x06054b50),0,0,0,0,...u16(files.length),...u16(files.length),...u32(size),...u32(off),0,0])]}
+const xml=s=>esc(String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,''));
+const colName=i=>String.fromCharCode(65+i);
+function buildXlsx(rows){
+ const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+ const cell=(v,c,r,s)=>`<c r="${colName(c)}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+ const data=[TC_COLS.map(c=>c[1]),...rows.map(o=>TC_COLS.map(c=>o[c[0]]))];
+ const last=`${colName(TC_COLS.length-1)}${data.length}`;
+ const sheet=H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${TC_COLS.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[2]}" customWidth="1"/>`).join('')}</cols><sheetData>${data.map((row,r)=>{
+   // Excel does not auto-size wrapped rows in generated files, so estimate the height.
+   const lines=Math.max(...row.map((v,i)=>String(v??'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(TC_COLS[i][2]-2))),0)));
+   return `<row r="${r+1}" ht="${Math.min(409,Math.max(18,lines*15+3))}" customHeight="1">${row.map((v,c)=>cell(v,c,r+1,r?2:1)).join('')}</row>`}).join('')}</sheetData><autoFilter ref="A1:${last}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" paperSize="9" fitToHeight="0"/></worksheet>`;
+ const styles=H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF3730A3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D5DD"/></left><right style="thin"><color rgb="FFD0D5DD"/></right><top style="thin"><color rgb="FFD0D5DD"/></top><bottom style="thin"><color rgb="FFD0D5DD"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships', PR='http://schemas.openxmlformats.org/package/2006/relationships', CT='application/vnd.openxmlformats-officedocument.spreadsheetml';
+ return zip([
+  ['[Content_Types].xml',H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/></Types>`],
+  ['_rels/.rels',H+`<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',H+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="Test Cases" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Test Cases'!$A$1:$${colName(TC_COLS.length-1)}$${data.length}</definedName></definedNames></workbook>`],
+  ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]])}
+
+/* ================= toast & modal ================= */
+function toast(msg,bad){const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=msg;t.setAttribute('role',bad?'alert':'status');$('#toasts').appendChild(t);setTimeout(()=>t.remove(),bad?5500:3500)}
+let modalSubmit=null;
+function openModal(title,body,{ok='Save',cls='primary',onOk=null,wide=false,cancel='Cancel',left=''}={}){
+ modalSubmit=onOk;
+ $('#modal').innerHTML=`<div class="overlay"><form class="modal ${wide?'wide':''}" novalidate role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="head" style="margin-bottom:12px"><h2>${esc(title)}</h2>${btn('✕','closeModal','','sm','aria-label="Close"')}</div><div class="mbody">${body}</div><p class="err" id="merr"></p><div class="mfoot">${left?`<span style="margin-right:auto" class="actions">${left}</span>`:''}${btn(cancel,'closeModal')}${onOk?`<button type="submit" class="${cls}">${ok}</button>`:''}</div></form></div>`;
+ $('#modal input:not([type=checkbox]),#modal textarea,#modal select')?.focus()}
+function closeModal(){$('#modal').innerHTML='';modalSubmit=null}
+const confirmBox=(title,msg,ok,fn,cls='primary')=>openModal(title,`<p class="pre">${esc(msg)}</p>`,{ok,cls,onOk:()=>{fn()}});
+const confirmDelete=(what,fn)=>confirmBox('Confirm delete',`Delete ${what}? This cannot be undone.`,'Delete',fn,'primary');
+const formData=el=>Object.fromEntries($$('[name]',el).filter(e=>e.type!=='checkbox').map(e=>[e.name,e.value.trim()]));
+function validate(el,required){let bad=[];$$('.invalid',el).forEach(e=>e.classList.remove('invalid'));
+ required.forEach(([n,l])=>{const e=$(`[name="${n}"]`,el);if(!e.value.trim()){e.classList.add('invalid');bad.push(l)}});return bad.length?'Required: '+bad.join(', ')+'.':''}
+const mark=(el,n)=>$(`[name="${n}"]`,el).classList.add('invalid');
+function done(msg){save();closeModal();render();if(msg)toast(msg)}
+function guard(ok){if(!ok){toast('You do not have permission for this action in the current status.',true);closeModal();render()}return ok}
+
+/* ================= routing & shell ================= */
+const UI={release:{},drafts:{},filters:{},video:{i:0,timer:null},open:new Set(),agentT:{}};
+const go=h=>{if(location.hash===h)render();else location.hash=h};
+const route=()=>location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+const deny=msg=>{toast(msg||'That screen is not available for your role.',true);history.replaceState(null,'','#/dashboard');return pageDashboard()};
+function pendingItems(){
+ const list=myProducts();
+ return [...list.filter(pending).map(p=>({type:'Product + Release + Scope',name:p.name,product:p,status:p.status,href:`#/review/product/${p.id}`,h:p.history})),
+  ...S.modules.filter(m=>pending(m)&&list.some(p=>p.id===m.productId)).map(m=>({type:'Module package',name:m.name,product:prod(m.productId),status:m.status,href:`#/review/module/${m.id}`,h:m.history}))]}
+function render(){
+ stopVideo();
+ const r=route(), page=r[0]||'dashboard';
+ let html;
+ if(page==='dashboard')html=pageDashboard();
+ else if(page==='products')html=pageProducts();
+ else if(page==='product')html=pageProduct(r[1],r[2]);
+ else if(page==='approvals')html=pageApprovals();
+ else if(page==='mywork')html=pageMyWork();
+ else if(page==='review')html=r[1]==='product'?pageReviewProduct(r[2]):pageReviewModule(r[2],r[3]);
+ else if(page==='modules')html=isBA()?pageWorkspace(r[1]):deny();
+ else if(page==='module')html=isBA()?pageModule(r[1],r[2]):deny();
+ else if(page==='sprints')html=isBA()?pageSprints(r[1]):deny();
+ else if(page==='development')html=isBA()?pageDevelopment():deny();
+ else html=deny('Page not found.');
+ const n=pendingItems().length;
+ const wn=myWorkItems().length;
+ const nav=[['dashboard','Dashboard'],['mywork','My Work'],['products','Products'],['approvals','Approvals'],...(isBA()?[['sprints','Sprint & Test Cases'],['development','Development']]:[])];
+ const cur={product:'products',modules:'products',module:'products',review:'approvals'}[route()[0]]||route()[0]||'dashboard';
+ $('#app').innerHTML=`<div class="layout"><nav class="side" aria-label="Main"><div class="brand">◆ LifecycleAI</div>${nav.map(([k,l])=>`<a href="#/${k}" class="${cur===k?'on':''}"><span>${l}</span>${k==='approvals'&&n&&!isBA()?`<span class="pill">${n}</span>`:''}${k==='mywork'&&wn?`<span class="pill">${wn}</span>`:''}</a>`).join('')}</nav>
+ <div class="main"><header class="top">${btn('☰','menu','','menu','aria-label="Open menu"')}<span class="muted small who">Signed in as <b>${esc(me().name)}</b> · ${ROLE_LABEL[me().role]}</span><div class="right">${btn('Reset demo data','reset','','sm')}<select id="roleSwitch" aria-label="Switch role">${opts(Object.values(USERS).map(u=>[u.id,`${ROLE_LABEL[u.role]} – ${u.name}`]),S.user)}</select></div></header><main class="content">${html}</main></div></div>`;
+}
+const header=(title,crumb,right='')=>`<div class="head"><div><div class="crumb">${crumb||''}</div><h1>${title}</h1></div><div class="actions">${right}</div></div>`;
+const tabBar=(tabs,cur,base)=>`<div class="tabs">${tabs.map(([k,l,dis])=>dis?`<span title="Save Product Details first">${l}</span>`:`<a href="${base}/${k}" class="${k===cur?'on':''}">${l}</a>`).join('')}</div>`;
+const timeline=h=>h.length?`<ul class="list">${[...h].reverse().map(e=>`<li style="justify-content:flex-start;flex-wrap:wrap">${badge(e.status)}<span class="small muted">${stamp(e.at)} · ${esc(e.by)}</span>${e.note?`<span style="width:100%">“${esc(e.note)}”</span>`:''}</li>`).join('')}</ul>`:empty('No approval activity yet.');
+const feedbackNote=x=>x.status==='Changes Requested'&&x.feedback?`<div class="note n-warn"><b>PO feedback:</b> ${esc(x.feedback)}</div>`:'';
+
+/* ================= dashboard ================= */
+function progress(p){
+ const ms=modsOf(p.id), ap=ms.filter(m=>m.status==='Approved').length;
+ const pct=p.status==='Approved'?Math.round(30+(ms.length?70*ap/ms.length:0)):pending(p)?20:p.status==='Changes Requested'?15:relsOf(p.id).length||ms.length?10:5;
+ return {pct,ap,total:ms.length}}
+function pageDashboard(){
+ const ps=myProducts(), ids=new Set(ps.map(p=>p.id)), ms=S.modules.filter(m=>ids.has(m.productId)), pend=pendingItems();
+ const returned=[...ps.filter(p=>p.status==='Changes Requested'),...ms.filter(m=>m.status==='Changes Requested')].length;
+ const cards=isBA()?[[ps.length,'Products','#/products'],[pend.length,'Awaiting PO approval','#/approvals'],[returned,'Returned for changes','#/approvals'],[ms.filter(m=>m.status==='Approved').length+' / '+ms.length,'Modules approved','#/products'],[S.sprints.filter(s=>s.status!=='Completed').length,'Open sprints','#/sprints'],[S.testcases.length,'Test cases','#/sprints/cases']]
+  :[[ps.length,'My products','#/products'],[pend.length,'Pending my approval','#/approvals'],[ps.filter(p=>p.status==='Approved').length,'Approved product scopes','#/products'],[ms.filter(m=>m.status==='Approved').length,'Approved modules','#/approvals'],[returned,'Awaiting BA changes','#/approvals']];
+ const pendList=pend.length?`<ul class="list">${pend.map(i=>`<li><div><b>${esc(i.name)}</b><div class="small muted">${i.type} · ${esc(i.product.name)}</div></div><div class="actions">${badge(i.status)}<a class="btn sm" href="${i.href}">${isBA()?'View':'Review'}</a></div></li>`).join('')}</ul>`:empty(isBA()?'Nothing is waiting for PO approval.':'You have no pending approvals.');
+ const acts=S.activity.filter(a=>ids.has(a.productId)).slice(0,6);
+ const effort=[['Requirement analysis',32,9],['PRD drafting',24,5],['HTML prototype',40,8],['Video guide',16,3],['Test case writing',28,6]];
+ const th=effort.reduce((a,e)=>a+e[1],0), ta_=effort.reduce((a,e)=>a+e[2],0);
+ return header(`${ROLE_LABEL[me().role]} Dashboard`,`Welcome, ${esc(me().name)}`,isBA()?'<a class="btn primary" href="#/product/new">+ Create Product</a>':'')+
+ `<div class="grid">${cards.map(c=>`<a class="stat" href="${c[2]}"><b>${c[0]}</b><span>${c[1]}</span></a>`).join('')}</div>
+ <div class="two"><section class="card"><div class="ch"><h2>Pending approvals</h2></div>${pendList}</section>
+ <section class="card"><div class="ch"><h2>Recent activities</h2></div>${acts.length?`<ul class="list">${acts.map(a=>`<li><div>${esc(a.text)}<div class="small muted">${esc(a.by)} · ${stamp(a.at)}</div></div></li>`).join('')}</ul>`:empty('No recent activity.')}</section></div>
+ <section class="card"><div class="ch"><h2>Product progress</h2></div>${table(['Product','Status','Modules approved','Progress'],ps.map(p=>{const g=progress(p);return `<tr><td><a href="${isBA()?`#/product/${p.id}`:`#/review/product/${p.id}`}">${esc(p.name)}</a></td><td>${badge(p.status)}</td><td>${g.ap} of ${g.total}</td><td style="min-width:150px"><div class="bar"><i style="width:${g.pct}%"></i></div><span class="small muted">${g.pct}%</span></td></tr>`}),'No products yet.')}</section>
+ <section class="card"><div class="ch"><h2>Human effort vs AI-assisted effort</h2><span class="small muted">Static sample data (hours)</span></div>${table(['Activity','Human only','With AI','Time saved'],[...effort,['Total',th,ta_]].map(e=>`<tr><td><b>${e[0]}</b></td><td><div class="bar"><i style="width:${e[0]==='Total'?100:e[1]/40*100}%;background:#98a2b3"></i></div>${e[1]} h</td><td><div class="bar"><i style="width:${e[0]==='Total'?e[2]/e[1]*100:e[2]/40*100}%"></i></div>${e[2]} h</td><td>${e[1]-e[2]} h (${Math.round(100*(e[1]-e[2])/e[1])}%)</td></tr>`),'')}</section>`}
+
+/* ================= products ================= */
+function pageProducts(){
+ const f=UI.filters.products||(UI.filters.products={q:'',status:''});
+ const all=myProducts(), list=all.filter(p=>(!f.status||p.status===f.status)&&norm(p.name+' '+p.desc).includes(norm(f.q)));
+ return header('Products','',isBA()?'<a class="btn primary" href="#/product/new">+ Create Product</a>':'')+
+ `<section class="card"><div class="filters"><input data-filter="products.q" placeholder="Search products" value="${esc(f.q)}" aria-label="Search products"><select data-filter="products.status" aria-label="Filter by status">${opts(isBA()?['Draft','Pending PO Approval','Changes Requested','Resubmitted','Approved']:['Pending PO Approval','Changes Requested','Resubmitted','Approved'],f.status,'All statuses')}</select></div><div class="small muted">Showing ${list.length} of ${all.length}</div>
+ ${table(['Product','Product Owner','Releases','Modules','Status','Actions'],list.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="small muted">${esc(p.desc)}</div></td><td>${esc(USERS[p.ownerId].name)}</td><td>${relsOf(p.id).length}</td><td>${modsOf(p.id).length}</td><td>${badge(p.status)}</td><td><div class="actions">${isBA()?`<a class="btn sm" href="#/product/${p.id}/details">Open</a>${p.status==='Approved'?`<a class="btn sm primary" href="#/modules/${p.id}">Module Workspace</a>`:''}${p.status==='Draft'?btn('Delete','delProduct',p.id,'sm danger'):''}`:`<a class="btn sm ${pending(p)?'primary':''}" href="#/review/product/${p.id}">${pending(p)?'Review':'View'}</a>`}</div></td></tr>`),all.length?'No products match your search or filter.':isBA()?'No products yet. Create your first product.':'No products have been submitted to you yet.')}</section>`}
+
+/* ================= product workspace (BA) ================= */
+function pageProduct(id,tab){
+ if(!isBA()){if(prod(id)&&myProducts().includes(prod(id))){history.replaceState(null,'',`#/review/product/${id}`);return pageReviewProduct(id)}return deny()}
+ const isNew=id==='new', p=isNew?{id:'new',name:'',desc:'',ownerId:'',status:'Draft',history:[]}:prod(id);
+ if(!p)return deny('Product not found.');
+ tab=isNew?'details':tab||'details';
+ const ed=productEditable(p);
+ const submit=!isNew&&ed?btn(p.status==='Changes Requested'?'Resubmit for PO Approval':'Submit for PO Approval','submitProduct',p.id,'primary'):'';
+ const banner=isNew?'':p.status==='Approved'?`<div class="note n-ok">Scope approved. It is now locked and available in the <a href="#/modules/${p.id}">Module Requirement Workspace</a>.</div>`:pending(p)?'<div class="note n-info">Waiting for Product Owner approval. Editing is locked.</div>':feedbackNote(p);
+ let body='';
+ if(tab==='details'){
+  body=`<form class="card" id="productForm" data-id="${p.id}" novalidate><div class="form">
+  ${field('name','Product Name',inp('name',p.name,'text',`maxlength="100" ${ed?'':'disabled'}`),1,1)}
+  ${field('desc','Product Description',ta('desc',p.desc,`maxlength="500" ${ed?'':'disabled'}`),1,1)}
+  ${field('owner','Product Owner',sel('owner',Object.values(USERS).filter(u=>u.role==='PO').map(u=>[u.id,u.name]),p.ownerId,'Select Product Owner',ed?'':'disabled'),1)}
+  </div><p class="err" id="perr"></p>${ed?`<div class="mfoot"><a class="btn" href="#/products">Cancel</a><button class="primary" type="submit">Save Product Details</button></div>`:''}</form>
+  ${isNew?'':`<section class="card"><h2>Approval history</h2>${timeline(p.history)}</section>`}`}
+ else if(tab==='releases'){
+  body=`<section class="card"><div class="ch"><h2>Releases (${relsOf(p.id).length})</h2>${ed?btn('+ Add Release','editRelease',p.id+'|','primary'):''}</div>${releaseTable(p,ed)}</section>`}
+ else{
+  const rs=relsOf(p.id);
+  if(!rs.length)body=`<section class="card">${empty('Add a release before adding scope. Each module belongs to a release.',`<a class="btn" href="#/product/${p.id}/releases">Go to Release Management</a>`)}</section>`;
+  else{const cur=rs.find(r=>r.id===UI.release[p.id])||rs[0];UI.release[p.id]=cur.id;
+   const ms=modsOf(p.id).filter(m=>m.releaseId===cur.id);
+   body=`<section class="card"><div class="ch"><div style="min-width:240px"><label for="scopeRel">Scope for release</label><select id="scopeRel" data-id="${p.id}">${opts(rs.map(r=>[r.id,`${relLabel(r)} – ${plural(modsOf(p.id).filter(m=>m.releaseId===r.id).length,'module')}`]),cur.id)}</select></div>${ed?btn('+ Add Module','editModule',p.id+'|','primary'):''}</div>
+   ${table(['Module Name',''],ms.map(m=>`<tr><td>${esc(m.name)}</td><td style="text-align:right">${btn('View','viewModule',m.id,'sm')}</td></tr>`),'No modules in this release yet.')}</section>`}}
+ return header(isNew?'Create Product':`${esc(p.name)} ${badge(p.status)}`,'<a href="#/products">Products</a> / Product Workspace',`${p.status==='Approved'?`<a class="btn primary" href="#/modules/${p.id}">Open Module Workspace</a>`:''}${submit}`)+banner+
+ tabBar([['details','A. Product Details'],['releases','B. Release Management',isNew],['scope','C. Scope Management',isNew]],tab,`#/product/${p.id}`)+body}
+function releaseTable(p,ed){
+ return table(['Release','Version','Description','Start Date','Target Date','Priority','Status',...(ed?['Actions']:[])],relsOf(p.id).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.version)}</td><td>${esc(r.desc)||'—'}</td><td>${fdate(r.start)}</td><td>${fdate(r.target)}</td><td>${esc(r.priority)}</td><td>${badge(r.status)}</td>${ed?`<td><div class="actions">${btn('Edit','editRelease',p.id+'|'+r.id,'sm')}${btn('Delete','delRelease',r.id,'sm danger')}</div></td>`:''}</tr>`),'No releases yet.')}
+function saveProduct(form){
+ const id=form.dataset.id, d=formData(form);
+ let err=validate(form,[['name','Product Name'],['desc','Product Description'],['owner','Product Owner']]);
+ if(!err&&S.products.some(p=>p.id!==id&&norm(p.name)===norm(d.name))){err='A product with this name already exists.';mark(form,'name')}
+ if(err){$('#perr').textContent=err;toast('Please fix the highlighted fields.',true);return}
+ if(id==='new'){const p={id:uid('p'),name:d.name,desc:d.desc,ownerId:d.owner,status:'Draft',history:[],feedback:''};S.products.push(p);log(`Created product "${p.name}"`,p.id);save();toast('Product saved as Draft. Now add releases.');go(`#/product/${p.id}/releases`)}
+ else{const p=prod(id);if(!guard(productEditable(p)))return;Object.assign(p,{name:d.name,desc:d.desc,ownerId:d.owner});done('Product details saved.')}}
+function moduleModal(pid,mid){
+ const m=mid?mod(mid):null;
+ const row=q=>`<div style="display:flex;gap:6px;margin-bottom:8px" class="rqrow"><input class="rqi" data-rid="${esc(q.id||'')}" value="${esc(q.title||'')}" maxlength="250" placeholder="Describe a requirement" aria-label="Requirement">${btn('✕','rmReqRow','','sm danger','aria-label="Remove requirement"')}</div>`;
+ openModal(m?'Edit Module':'Add Module',`${field('mname','Module Name',inp('mname',m?.name||'','text','maxlength="80"'),1)}<div style="margin-top:12px"><label class="req">Requirements</label><div id="rqrows">${(m?m.reqs:[{}]).map(row).join('')}</div>${btn('+ Add Requirement','addReqRow','','sm')}</div>`,{ok:'Save Module',onOk:el=>{
+  const p=prod(pid);if(!guard(productEditable(p)))return;
+  let err=validate(el,[['mname','Module Name']]);const name=formData(el).mname, rows=$$('.rqi',el);const seen=new Set();let blank=false,dup=false;
+  rows.forEach(i=>{const k=norm(i.value);if(!k){blank=true;i.classList.add('invalid')}else if(seen.has(k)){dup=true;i.classList.add('invalid')}seen.add(k)});
+  if(!rows.length)err+=' Add at least one requirement.';if(blank)err+=' Fill or remove blank requirements.';if(dup)err+=' Duplicate requirements are not allowed.';
+  if(name&&modsOf(pid).some(x=>x.id!==mid&&norm(x.name)===norm(name))){err+=' A module with this name already exists in this product.';mark(el,'mname')}
+  if(err){$('#merr').textContent=err.trim();return}
+  const reqs=rows.map(i=>{const old=m?.reqs.find(q=>q.id===i.dataset.rid);return old?{...old,title:i.value.trim()}:{id:nextId('req','REQ-'),title:i.value.trim(),details:{}}});
+  if(m){m.name=name;m.reqs=reqs}else S.modules.push({id:uid('m'),productId:pid,releaseId:UI.release[pid],name,reqs,status:'Not Started',feedback:'',version:0,versions:[],history:[],prd:null,html:null,video:null});
+  done(m?'Module updated.':'Module added.')}})}
+function viewModuleModal(id){
+ const m=mod(id),p=prod(m.productId),ed=productEditable(p);
+ openModal(m.name,`<p class="muted small">${esc(relLabel(rel(m.releaseId)))} · ${plural(m.reqs.length,'requirement')}</p>${table(['Requirement ID','Requirement'],m.reqs.map(q=>`<tr><td style="white-space:nowrap">${q.id}</td><td>${esc(q.title)}</td></tr>`),'No requirements.')}`,{cancel:'Close',wide:true,left:ed?btn('Edit Module','editModule',p.id+'|'+m.id)+btn('Delete Module','delModule',m.id,'danger'):''})}
+
+/* ================= approvals ================= */
+function pageApprovals(){
+ const ps=myProducts();
+ const rows=[...ps.filter(p=>p.history.length).map(p=>({type:'Product + Release + Scope',name:p.name,pn:p.name,status:p.status,fb:p.feedback,h:p.history,ver:p.history.filter(e=>e.status==='Submitted'||e.status==='Resubmitted').length,href:`#/review/product/${p.id}`,open:`#/product/${p.id}/details`,x:p})),
+  ...S.modules.filter(m=>m.history.length&&ps.some(p=>p.id===m.productId)).map(m=>({type:'Module package',name:m.name,pn:prod(m.productId).name,status:m.status,fb:m.feedback,h:m.history,ver:m.version,href:`#/review/module/${m.id}`,open:`#/module/${m.id}/overview`,x:m}))]
+  .sort((a,b)=>b.h.at(-1).at.localeCompare(a.h.at(-1).at));
+ const f=UI.filters.approvals||(UI.filters.approvals={view:'pending'});
+ const test={pending:r=>pending(r.x),changes:r=>r.status==='Changes Requested',approved:r=>r.status==='Approved',all:()=>true};
+ const list=rows.filter(test[f.view]);
+ return header('Approvals',isBA()?'Track your submissions':'Review items submitted to you')+
+ `<div class="tabs">${[['pending','Pending'],['changes','Changes Requested'],['approved','Approved'],['all','All']].map(([k,l])=>`<a href="#/approvals" data-act="apTab" data-id="${k}" class="${f.view===k?'on':''}">${l} (${rows.filter(test[k]).length})</a>`).join('')}</div>
+ <section class="card">${table(['Item','Type','Product','Version','Status','Last update','Feedback',''],list.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.type}</td><td>${esc(r.pn)}</td><td>v${r.ver}</td><td>${badge(r.status)}</td><td class="small">${stamp(r.h.at(-1).at)}</td><td>${esc(r.fb)||'—'}</td><td>${!isBA()?`<a class="btn sm ${pending(r.x)?'primary':''}" href="${r.href}">${pending(r.x)?'Review':'View'}</a>`:`<a class="btn sm" href="${r.open}">${r.status==='Changes Requested'?'Edit & Resubmit':'Open'}</a>`}</td></tr>`),'No items in this view.')}</section>`}
+const decisionButtons=(kind,x)=>!isBA()&&pending(x)?btn('Request Changes','requestChanges',kind+'|'+x.id,'danger')+btn('Approve','approve',kind+'|'+x.id,'success'):'';
+/* ================= my work ================= */
+function myWorkItems(){
+ const ps=myProducts(), inMine=m=>ps.some(p=>p.id===m.productId), I=(task,type,name,pn,status,at,href,open='Open')=>({task,type,name,pn,status,at,href,open});
+ const last=x=>x.history.length?x.history.at(-1).at:'';
+ if(!isBA())return pendingItems().map(i=>I('Approval review',i.type,i.name,i.product.name,i.status,i.h.at(-1).at,i.href,'Review'));
+ return [
+  ...ps.filter(p=>p.status==='Changes Requested').map(p=>I('Rework & resubmit','Product + Release + Scope',p.name,p.name,p.status,last(p),`#/product/${p.id}/details`)),
+  ...S.modules.filter(m=>m.status==='Changes Requested'&&inMine(m)).map(m=>I('Rework & resubmit','Module package',m.name,prod(m.productId).name,m.status,last(m),`#/module/${m.id}/overview`)),
+  ...ps.filter(p=>p.status==='Draft').map(p=>I('Submit for approval','Product + Release + Scope',p.name,p.name,p.status,'',`#/product/${p.id}/details`)),
+  ...ps.filter(pending).map(p=>I('Awaiting PO review','Product + Release + Scope',p.name,p.name,p.status,last(p),`#/product/${p.id}/details`)),
+  ...S.modules.filter(m=>pending(m)&&inMine(m)).map(m=>I('Awaiting PO review','Module package',m.name,prod(m.productId).name,m.status,last(m),`#/module/${m.id}/overview`)),
+  ...S.testcases.filter(t=>t.exec==='Fail').map(t=>I('Retest failed case','Test case',`${t.id}: ${t.title}`,prod(t.productId)?.name||'—','Fail','',`#/sprints/cases`))]}
+function pageMyWork(){
+ const items=myWorkItems();
+ return header('My Work',isBA()?'Items that need your action or are waiting on the Product Owner':'Items waiting for your approval review')+
+ `<section class="card"><div class="ch"><h2>Pending items (${items.length})</h2></div>${items.length?`<ul class="list">${items.map(i=>`<li><div><b>${esc(i.name)}</b><div class="small muted">${esc(i.task)} · ${i.type} · ${esc(i.pn)}${i.at?' · '+stamp(i.at):''}</div></div><div class="actions">${badge(i.status)}<a class="btn sm primary" href="${i.href}">${i.open}</a></div></li>`).join('')}</ul>`:empty(isBA()?'You have no pending work.':'You have no pending approvals or reviews.')}</section>`}
+function pageReviewProduct(id){
+ const p=prod(id);
+ if(isBA()){if(p){history.replaceState(null,'',`#/product/${id}/details`);return pageProduct(id,'details')}return deny()}
+ if(!p||!myProducts().includes(p))return deny('This product is not available to you.');
+ const note=p.status==='Changes Requested'?'<div class="note n-warn">Returned to BA. The content below may change until it is resubmitted.\nYour feedback: '+esc(p.feedback)+'</div>':'';
+ return header(`${esc(p.name)} ${badge(p.status)}`,'<a href="#/approvals">Approvals</a> / Product Approval',decisionButtons('product',p))+note+
+ `<section class="card"><h2>Product</h2><dl class="kv"><dt>Product Name</dt><dd>${esc(p.name)}</dd><dt>Description</dt><dd>${esc(p.desc)}</dd><dt>Product Owner</dt><dd>${esc(USERS[p.ownerId].name)}</dd></dl></section>
+ <section class="card"><h2>Releases</h2>${releaseTable(p,false)}</section>
+ <section class="card"><h2>Modules &amp; Scope</h2>${relsOf(p.id).map(r=>`<h3 style="margin-top:14px">${esc(relLabel(r))}</h3>${table(['Module Name','Requirements','Module status',''],modsOf(p.id).filter(m=>m.releaseId===r.id).map(m=>`<tr><td>${esc(m.name)}</td><td>${m.reqs.length}</td><td>${badge(m.status)}</td><td style="text-align:right">${btn('View','viewModule',m.id,'sm')}</td></tr>`),'No modules in this release.')}`).join('')||empty('No scope.')}</section>
+ <section class="card"><h2>Approval history</h2>${timeline(p.history)}</section>`}
+
+/* ================= module workspace ================= */
+function pageWorkspace(pid){
+ const p=prod(pid);
+ if(!p||p.status!=='Approved')return deny('Module Workspace opens after the product scope is approved.');
+ return header('Module Requirement Workspace',`<a href="#/products">Products</a> / <a href="#/product/${pid}/details">${esc(p.name)}</a>`,`<a class="btn" href="#/product/${pid}/scope">View approved scope</a>`)+
+ `<section class="card">${table(['Module','Release','Status','Requirements',''],modsOf(pid).map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(relLabel(rel(m.releaseId)))}</td><td>${badge(m.status)}</td><td>${m.reqs.length}</td><td style="text-align:right"><a class="btn sm primary" href="#/module/${m.id}/overview">Open</a></td></tr>`),'No approved modules.')}</section>`}
+const complete=q=>D(q).descs.some(x=>x.trim());
+const allComplete=m=>m.reqs.every(complete);
+const unsaved=m=>m.reqs.filter(q=>UI.drafts[q.id]);
+function touch(m){if(m.status==='Not Started'){m.status='In Progress';hist(m,'In Progress')}}
+const OUT={prd:{label:'PRD',verb:'Generate PRD',need:m=>allComplete(m)?'':'Add at least one requirement description for every requirement and save first.'},
+ html:{label:'HTML Prototype',verb:'Generate HTML',need:m=>m.prd?'':'Generate the PRD first.'},
+ video:{label:'Video Guide',verb:'Generate Video',need:m=>m.html?'':'Generate the HTML prototype first.'}};
+function reqReadonly(reqs){return reqs.map((q,i)=>{const d=D(q);return `<details class="rq" ${i?'':'open'}><summary>${q.id} · ${esc(q.title)}</summary><div><dl class="kv"><dt>Requirement description</dt><dd>${d.descs.length?`<ol style="margin:0;padding-left:18px">${d.descs.map(x=>`<li class="pre">${esc(x)}</li>`).join('')}</ol>`:'—'}</dd><dt>Attachments</dt><dd>${d.files.length?d.files.map(f=>'📎 '+esc(f.name)).join('<br>'):'—'}</dd><dt>Comment</dt><dd class="pre">${esc(d.comment)||'—'}</dd></dl></div></details>`}).join('')}
+function prdView(m,reqs){
+ const p=prod(m.productId), files=reqs.flatMap(q=>D(q).files.map(f=>`<li>${q.id}: ${esc(f.name)}</li>`)), notes=reqs.filter(q=>D(q).comment).map(q=>`<li><b>${q.id}</b>: <span class="pre">${esc(D(q).comment)}</span></li>`);
+ return `<div class="doc"><h2>Product Requirement Document – ${esc(m.name)}</h2><p class="muted small">${esc(p.name)} · ${esc(relLabel(rel(m.releaseId)))} · Generated by the requirement agent (simulated)</p><h3>1. Overview</h3><p>${esc(p.desc)} This document covers ${plural(reqs.length,'requirement')} for the <b>${esc(m.name)}</b> module.</p><h3>2. Scope</h3><ul>${reqs.map(q=>`<li><b>${q.id}</b> ${esc(q.title)}</li>`).join('')}</ul><h3>3. Functional Requirements</h3>${reqs.map(q=>`<p><b>${q.id} ${esc(q.title)}</b></p><ul>${D(q).descs.map(x=>`<li class="pre">${esc(x)}</li>`).join('')||'<li>None</li>'}</ul>`).join('')}<h3>4. Acceptance Criteria</h3><ul>${reqs.map(q=>`<li><b>${q.id}</b>: Given valid input, when the user completes "${esc(q.title)}", then it succeeds and a confirmation is shown. Given invalid input, an inline error is shown and nothing is saved.</li>`).join('')}</ul>${files.length?`<h3>5. Attachments</h3><ul>${files.join('')}</ul>`:''}${notes.length?`<h3>${files.length?6:5}. BA Comments</h3><ul>${notes.join('')}</ul>`:''}${m.notes?.prd?`<h3>Review comments applied</h3><p class="pre">${esc(m.notes.prd)}</p>`:''}</div>`}
+function protoFrame(m,reqs){
+ const doc=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui,sans-serif;margin:0;background:#f4f5fb;color:#1b2233}header{background:#4f46e5;color:#fff;padding:14px 20px;font-weight:700}main{padding:16px;max-width:560px;margin:auto}.c{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0001}input,select{width:100%;box-sizing:border-box;padding:8px;margin:5px 0 10px;border:1px solid #ccd;border-radius:6px}button{padding:8px 16px;border:0;border-radius:6px;background:#4f46e5;color:#fff;cursor:pointer}button:disabled{opacity:.4}button[type=reset]{background:#e5e7eb;color:#222}p.m{font-weight:600;min-height:1em;margin:8px 0 0}</style><header>${esc(m.name)}</header><main>${reqs.map(q=>`<form class="c"><b>${q.id}</b><p>${esc(q.title)}</p><label>Details *<input maxlength="100" placeholder="Enter details"></label><label>Option<select><option>Standard</option><option>Alternative</option></select></label><button disabled>Save</button> <button type="reset">Cancel</button><p class="m"></p></form>`).join('')}</main><script>document.querySelectorAll('form').forEach(f=>{const i=f.querySelector('input'),b=f.querySelector('button'),m=f.querySelector('.m');i.oninput=()=>{b.disabled=!i.value.trim();m.textContent=''};b.onclick=e=>{e.preventDefault();m.textContent='✓ Saved successfully (prototype)';m.style.color='#067647'};f.onreset=()=>{b.disabled=true;m.textContent=''}})<\/script>`;
+ // sandbox without same-origin: the preview cannot reach app data
+ return `<p class="small muted">Simulated, clickable preview. Save enables once Details is filled. (If scripts are blocked, the layout is still shown.)</p><iframe class="proto" sandbox="allow-scripts allow-forms" title="HTML prototype preview of ${esc(m.name)}" srcdoc="${esc(doc)}"></iframe>`}
+let slides=[];
+function videoView(m,reqs){
+ slides=[{h:`${m.name} – Video Guide`,t:`This guide walks through ${plural(reqs.length,'requirement')}.`},...reqs.map(q=>({h:`${q.id}: ${q.title}`,t:descText(q)})),{h:'Summary',t:'Review the acceptance criteria before sign-off.'}];
+ UI.video.i=0;
+ return `<div class="video"><div class="screen" id="vscreen">${slideHTML(0)}</div><div class="ctl">${btn('▶ Play','vplay','','sm','id="vplay"')}${btn('⏮','vstep','-1','sm','aria-label="Previous scene"')}${btn('⏭','vstep','1','sm','aria-label="Next scene"')}<div class="bar"><i id="vbar" style="width:${100/slides.length}%"></i></div><span class="small" id="vcount">1 / ${slides.length}</span></div></div><p class="small muted">Simulated video: captioned scenes, no real video file or audio.</p>`}
+const slideHTML=i=>`<h2>${esc(slides[i].h)}</h2><p class="pre">${esc(slides[i].t)}</p>`;
+function showSlide(i){if(!$('#vscreen'))return;UI.video.i=Math.max(0,Math.min(slides.length-1,i));$('#vscreen').innerHTML=slideHTML(UI.video.i);$('#vbar').style.width=100*(UI.video.i+1)/slides.length+'%';$('#vcount').textContent=`${UI.video.i+1} / ${slides.length}`}
+function stopVideo(){clearInterval(UI.video.timer);UI.video.timer=null;const b=$('#vplay');if(b)b.textContent='▶ Play'}
+/* ================= requirement agent pipeline (simulated) ================= */
+const STEPS=[['req','Processing Requirements'],['prd','Generating PRD'],['html','Generating HTML Prototype'],['video','Generating Video Guide'],['done','Completed']];
+const agentRunning=m=>m.agent?.state==='running';
+function runAgent(m,from=0){
+ touch(m);STEPS.slice(Math.max(1,from),4).forEach(([k])=>m[k]=null);
+ m.agent={step:from,state:'running',at:nowISO()};log(`Requirement agent started for "${m.name}"`,m.productId);save();render();agentTick(m.id)}
+function agentTick(id){
+ clearTimeout(UI.agentT[id]);
+ UI.agentT[id]=setTimeout(()=>{const m=mod(id);if(!m||!agentRunning(m))return;
+  const k=STEPS[m.agent.step][0];if(OUT[k])m[k]={at:nowISO()};m.agent.step++;
+  if(m.agent.step>=4){m.agent={step:4,state:'done',at:nowISO()};log(`Requirement agent generated PRD, HTML prototype and video guide for "${m.name}"`,m.productId);save();refreshAgent(m);toast('Agent completed. Review the PRD, HTML prototype and video guide.');return}
+  save();refreshAgent(m);agentTick(id)},1500)}
+function refreshAgent(m){
+ const r=route();if(r[0]!=='module'||r[1]!==m.id)return;
+ if(document.activeElement?.closest('.reqForm')||(r[2]||'overview')==='details'){const el=$('#agentPanel');if(el)el.outerHTML=agentPanel(m);const s=$('[data-act="submitModule"]');if(s)s.disabled=!moduleReady(m);return}
+ render()}
+const moduleReady=m=>allComplete(m)&&m.prd&&m.html&&m.video&&!unsaved(m).length&&!agentRunning(m);
+function agentPanel(m){
+ if(!m.agent)return '';const a=m.agent,run=a.state==='running',doneN=run?a.step:4;
+ return `<section class="agent" id="agentPanel" data-testid="agent-panel" aria-live="polite"><div class="ch"><h2 style="margin:0">🤖 Requirement Agent</h2>${badge(run?'In Progress':'Completed')}</div><div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="bar" style="flex:1"><i style="width:${doneN*25}%"></i></div><span class="small">${doneN*25}%</span></div><ol>${STEPS.map(([k,l],i)=>{const st=k==='done'?(run?'wait':'ok'):i<doneN?'ok':run&&i===a.step?'run':'wait';
+  return `<li class="${st}"><span>${st==='ok'?'✅':st==='run'?'<span class="spin">⏳</span>':'⬜'}</span><span class="t">${i+1}. ${l}</span><span class="small muted">${st==='ok'?(k==='done'?'Ready for your review':'Done'):st==='run'?'Working…':'Waiting'}</span>${st==='ok'&&OUT[k]?`<a class="btn sm" href="#/module/${m.id}/${k}">Preview</a>`:''}</li>`}).join('')}</ol>${run?'':'<p class="small muted" style="margin:8px 0 0">Review each output. Add comments on a tab and regenerate if needed, then submit the module to the Product Owner.</p>'}</section>`}
+function collectReqs(f){
+ $$('.rqblock',f).forEach(b=>{const q=findReq(b.dataset.rid).r,cur=UI.drafts[q.id]||D(q);
+  const d={descs:$$('textarea.dsc',b).map(t=>t.value),files:cur.files,comment:$('textarea.cm',b).value};
+  const same=JSON.stringify([d.descs.map(x=>x.trim()).filter(Boolean),d.files,d.comment.trim()])===JSON.stringify([D(q).descs,D(q).files,D(q).comment]);
+  if(same)delete UI.drafts[q.id];else UI.drafts[q.id]=d})}
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function reqEditor(m){
+ return `<p class="small muted">Add one or more requirement descriptions, attachments and your comment. <b>Save</b> starts the requirement agent: it processes the requirements and generates the PRD, HTML prototype and video guide.</p><form class="reqForm" data-mid="${m.id}" novalidate>`+m.reqs.map((q,i)=>{const d=UI.drafts[q.id]||D(q),descs=d.descs.length?d.descs:[''];
+  return `<details class="rq rqblock" data-rq="${q.id}" data-rid="${q.id}" ${UI.open.has(q.id)||(!i&&!UI.open.size)?'open':''}><summary>${q.id} · ${esc(q.title)} ${badge(complete(q)?'Completed':'Incomplete')} <span class="badge b-amber unsaved" ${UI.drafts[q.id]?'':'hidden'}>Unsaved</span></summary><div>
+  <label class="req">Requirement Description</label>${descs.map((x,j)=>`<div class="dscrow"><span class="n">${j+1}.</span><textarea class="dsc" rows="2" maxlength="2000" placeholder="Describe the requirement" aria-label="Requirement description ${j+1} of ${q.id}" data-testid="req-desc">${esc(x)}</textarea>${btn('✕','rmDesc',q.id+'|'+j,'sm danger','aria-label="Remove description"')}</div>`).join('')}${btn('+ Add Description','addDesc',q.id,'sm')}
+  <div style="margin-top:12px"><label for="att_${q.id}">Attachments</label><input type="file" multiple id="att_${q.id}" class="attIn" data-rid="${q.id}" data-testid="req-attach"><span class="small muted">Up to 5 MB per file.</span>${d.files.length?`<ul class="files">${d.files.map((f,j)=>`<li><span>📎 ${esc(f.name)} <span class="muted">(${Math.max(1,Math.round(f.size/1024))} KB)</span></span>${btn('Remove','rmFile',q.id+'|'+j,'sm')}</li>`).join('')}</ul>`:''}</div>
+  <div style="margin-top:12px"><label for="cm_${q.id}">Comment</label><textarea id="cm_${q.id}" class="cm" maxlength="1000" placeholder="Your comment for this requirement" data-testid="req-comment">${esc(d.comment)}</textarea></div></div></details>`}).join('')+
+  `<p class="err"></p><div class="mfoot">${btn('Discard changes','discard','')}<button class="primary" type="submit" data-testid="save-reqs">Save Requirements</button></div></form>`}
+const PKG_TABS=[['details','Detailed Requirements'],['prd','PRD'],['html','HTML Prototype'],['video','Video Guide']];
+const outputView=(k,m,reqs)=>k==='prd'?prdView(m,reqs):k==='html'?protoFrame(m,reqs):videoView(m,reqs);
+function versionTable(m){return table(['Version','Submitted','Status','PO feedback',''],[...m.versions].reverse().map(v=>`<tr><td>v${v.v}</td><td>${stamp(v.at)}</td><td>${badge(v.status)}</td><td>${esc(v.feedback)||'—'}</td><td>${btn('View snapshot','snapshot',m.id+'|'+v.v,'sm')}</td></tr>`),'No versions submitted yet.')}
+function checklist(m){const items=[['Detailed requirements',allComplete(m),`${m.reqs.filter(complete).length} of ${m.reqs.length} complete`],['PRD',!!m.prd],['HTML Prototype',!!m.html],['Video Guide',!!m.video]];
+ return `<ul class="list">${items.map(([l,ok,x])=>`<li><span>${ok?'✅':'⬜'} ${l}</span><span class="small muted">${x||(ok?'Ready':'Not ready')}</span></li>`).join('')}</ul>`}
+function pageModule(id,tab){
+ const m=mod(id);if(!m||prod(m.productId).status!=='Approved')return deny('This module is available after the product scope is approved.');
+ tab=tab||'overview';const p=prod(m.productId),ed=moduleEditable(m);
+ const ready=moduleReady(m);
+ const submit=ed?btn(m.status==='Changes Requested'?'Resubmit to PO':'Submit Module to PO','submitModule',m.id,'primary',ready?'':'disabled title="Save the requirements and wait for the agent to generate PRD, HTML and Video first."'):'';
+ const banner=m.status==='Approved'?'<div class="note n-ok">Module approved. It is locked and can be added to a sprint.</div>':pending(m)?'<div class="note n-info">Waiting for Product Owner approval. Editing is locked.</div>':feedbackNote(m);
+ let body='';
+ if(tab==='overview')body=`<div class="two"><section class="card"><h2>Module Overview</h2><dl class="kv"><dt>Product</dt><dd>${esc(p.name)}</dd><dt>Release</dt><dd>${esc(relLabel(rel(m.releaseId)))}</dd><dt>Module</dt><dd>${esc(m.name)}</dd><dt>Status</dt><dd>${badge(m.status)}</dd><dt>Requirements</dt><dd>${m.reqs.length}</dd><dt>Version</dt><dd>${m.version?'v'+m.version:'Not submitted'}</dd></dl></section><section class="card"><h2>Package readiness</h2>${checklist(m)}</section></div>
+  <section class="card"><h2>Requirements</h2>${table(['Requirement ID','Requirement','Details'],m.reqs.map(q=>`<tr><td>${q.id}</td><td>${esc(q.title)}</td><td>${badge(complete(q)?'Completed':'Incomplete')}</td></tr>`),'')}</section>
+  <section class="card"><h2>Version history</h2>${versionTable(m)}</section><section class="card"><h2>Approval history</h2>${timeline(m.history)}</section>`;
+ else if(tab==='details')body=!ed?reqReadonly(m.reqs):reqEditor(m);
+ else if(OUT[tab]){const o=OUT[tab],run=agentRunning(m),why=run?'The agent is working. Please wait.':unsaved(m).length?'Save or discard unsaved requirement changes first.':o.need(m);
+  const busy=run&&!m[tab]?`<div class="empty"><span class="spin">⏳</span> ${STEPS[m.agent.step][0]===tab?`The agent is ${o.label==='PRD'?'generating the PRD':'generating the '+o.label}…`:`Waiting for “${STEPS[m.agent.step][1]}” to finish.`}</div>`:'';
+  const note=ed&&m[tab]?`<div style="margin-top:14px"><label for="f_note_${tab}">Your comments on this ${o.label}</label><textarea id="f_note_${tab}" data-note="${tab}" maxlength="1000" placeholder="What should the agent change?">${esc(m.notes?.[tab]||'')}</textarea><div class="mfoot">${btn('Save Comment','saveNote',m.id+'|'+tab,'sm')}${btn('Regenerate with comments','generate',m.id+'|'+tab,'sm primary',why?'disabled':'')}</div></div>`:'';
+  body=`<section class="card"><div class="ch"><h2>${o.label}</h2>${ed&&!m[tab]&&!run?btn(o.verb,'generate',m.id+'|'+tab,'primary',why?'disabled':''):''}</div>${ed&&why&&!run?`<div class="note n-warn">${why}</div>`:''}${m[tab]?`<p class="small muted">Generated ${stamp(m[tab].at)}</p>${outputView(tab,m,m.reqs)}${note}`:busy||empty(`No ${o.label} yet. Save the detailed requirements to start the agent.`)}</section>`}
+ else return deny('Page not found.');
+ return header(`${esc(m.name)} ${badge(m.status)}`,`<a href="#/modules/${p.id}">Module Workspace</a> / ${esc(p.name)}`,submit)+banner+(ed?agentPanel(m):'')+tabBar([['overview','Module Overview'],...PKG_TABS],tab,`#/module/${m.id}`)+body}
+function pageReviewModule(id,tab){
+ const m=mod(id);
+ if(isBA()){if(m){history.replaceState(null,'',`#/module/${id}/overview`);return pageModule(id,'overview')}return deny()}
+ if(!m||!m.versions.length||!myProducts().some(p=>p.id===m.productId))return deny('This module has not been submitted to you.');
+ tab=PKG_TABS.some(t=>t[0]===tab)?tab:'details';
+ const v=m.versions.at(-1), p=prod(m.productId);
+ return header(`${esc(m.name)} ${badge(m.status)}`,`<a href="#/approvals">Approvals</a> / Module Approval · ${esc(p.name)} · ${esc(relLabel(rel(m.releaseId)))} · v${v.v}`,decisionButtons('module',m))+
+ (m.status==='Changes Requested'?`<div class="note n-warn">Returned to BA. Showing submitted version v${v.v}.\nYour feedback: ${esc(m.feedback)}</div>`:'')+
+ (v.change?(c=>c?`<div class="note n-info">🔁 Reapproval needed for requirement change <b>${c.id}</b> (${c.type==='add'?'new':'modified'} ${c.reqId}): ${esc(c.reason)}<br>Updated: ${['prd','html','video','tc'].filter(k=>c.impact[k]).map(k=>({prd:'PRD',html:'HTML prototype',video:'Video guide',tc:'Test cases'})[k]).join(', ')}. ${['html','video'].filter(k=>!c.impact[k]).length?'Not impacted: '+['html','video'].filter(k=>!c.impact[k]).map(k=>({html:'HTML prototype',video:'Video guide'})[k]).join(', ')+'.':''} Previous approved version v${v.v-1} is kept in version history.</div>`:'')(S.changes.find(x=>x.id===v.change)):'')+
+ tabBar(PKG_TABS,tab,`#/review/module/${m.id}`)+`<section class="card">${tab==='details'?reqReadonly(v.reqs):outputView(tab,m,v.reqs)}</section><section class="card"><h2>Version history</h2>${versionTable(m)}</section><section class="card"><h2>Approval history</h2>${timeline(m.history)}</section>`}
+
+/* ================= sprints & test cases ================= */
+function pageSprints(tab){
+ tab=tab==='cases'?'cases':'planning';
+ const ok=approvedModules().length>0||S.sprints.length>0;
+ if(!ok)return header('Sprint & Test Cases')+`<section class="card">${empty('🔒 Locked. Sprint planning and test cases unlock after the Product Owner approves at least one module.','<a class="btn" href="#/approvals">View approvals</a>')}</section>`;
+ return header('Sprint & Test Cases','Plan a sprint → Agent generates test cases → Review the Excel sheet → Agent executes',tab==='planning'?btn('+ Create Sprint','editSprint','','primary','data-testid="create-sprint"'):'')+tabBar([['planning','Sprint Planning'],['cases','Test Cases']],tab,'#/sprints')+(tab==='planning'?sprintList():caseList())}
+const sprintCases=id=>S.testcases.filter(t=>t.sprintId===id);
+const toRun=id=>sprintCases(id).filter(t=>t.exec!=='Pass');
+function agentRun(t){ // simulated agent run: deterministic per case and attempt, retests mostly pass
+ t.runs=(t.runs||0)+1;t.ranAt=nowISO();
+ let h=2166136261;for(const c of t.runs+t.id+t.title)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;const r=(h>>>0)%100, failAt=t.runs>1?90:82;
+ const exp=(t.expected||'').split(/\n/)[0];
+ if(r<failAt){t.exec='Pass';t.actual='As expected: '+exp}
+ else if(r<failAt+(t.runs>1?7:12)){t.exec='Fail';t.actual='Agent observed a different result than expected: '+exp.replace(/\.$/,'')+' did not happen.'}
+ else{t.exec='Blocked';t.actual='Agent could not run this case: test environment or test data was not available.'}}
+function sprintList(){
+ return `<section class="card">${table(['Sprint','Dates','Modules','Requirements','Test cases executed','Build','Status','Actions'],S.sprints.map(s=>{const tc=sprintCases(s.id),ex=tc.filter(t=>t.exec!=='Not Executed').length;
+  return `<tr><td><b>${esc(s.name)}</b></td><td class="small">${fdate(s.start)} to ${fdate(s.end)}</td><td>${s.moduleIds.map(i=>esc(mod(i).name)).join(', ')||'—'}</td><td>${s.reqIds.length}</td><td>${tc.length?`${ex} of ${tc.length}`:'<span class="muted">None yet</span>'}</td><td>${s.dev?.state==='done'?`Build ${s.dev.build}`:s.dev?'Building…':'<span class="muted">Not built</span>'}</td><td>${badge(s.status)}</td><td><div class="actions">${btn('View','viewSprint',s.id,'sm')}${s.status!=='Completed'?btn('Edit','editSprint',s.id,'sm'):''}${s.status==='Planned'?btn('Start Sprint','sprintStatus',s.id+'|In Progress','sm primary'):''}${s.status==='In Progress'?btn('Complete Sprint','sprintStatus',s.id+'|Completed','sm primary'):''}<a class="btn sm" href="#/sprints/cases" data-act="openCases" data-id="${s.id}">Test cases</a></div></td></tr>`}),'No sprints yet. Click Create Sprint to plan one.')}</section>`}
+function nextMonday(pid){
+ const last=S.sprints.filter(x=>x.moduleIds.some(i=>mod(i)?.productId===pid)).map(x=>x.end).sort().at(-1);
+ const d=new Date(Math.max(Date.now(),last?new Date(last+'T00:00:00').getTime()+864e5:0));d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
+const isoDay=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function sprintModal(id){
+ const s=id?spr(id):null, m0=s?mod(s.moduleIds[0]):null, taken=rid=>{const o=sprintOfReq(rid);return o&&o.id!==id?o:null};
+ const st={pid:m0?.productId||'',rid:m0?.releaseId||'',mods:new Set(s?.moduleIds||[]),reqs:new Set(s?.reqIds||[])};
+ const prods=S.products.filter(p=>approvedModules().some(m=>m.productId===p.id));
+ const dyn=()=>{
+  const rels=st.pid?relsOf(st.pid).filter(r=>approvedModules().some(m=>m.releaseId===r.id)):[];
+  const mods=st.rid?approvedModules().filter(m=>m.releaseId===st.rid):[], sel=mods.filter(m=>st.mods.has(m.id));
+  const avail=sel.flatMap(m=>m.reqs.filter(q=>!taken(q.id))), allOn=avail.length&&avail.every(q=>st.reqs.has(q.id));
+  return `${field('sp_prod','Product',`<select id="f_sp_prod" data-sp="pid" data-testid="sp-product">${opts(prods.map(p=>[p.id,p.name]),st.pid,'Select product')}</select>`,1)}
+  ${field('sp_rel','Release',`<select id="f_sp_rel" data-sp="rid" data-testid="sp-release" ${st.pid?'':'disabled'}>${opts(rels.map(r=>[r.id,relLabel(r)]),st.rid,st.pid?'Select release':'Select a product first')}</select>`,1)}
+  <div class="full"><label class="req">Approved modules</label><details class="msel" data-testid="sp-modules" ${st.rid?'':'data-off'}><summary>${sel.length?esc(sel.map(m=>m.name).join(', ')):st.rid?(mods.length?'Select one or more modules':'No approved modules in this release'):'Select a release first'}<span aria-hidden="true">▾</span></summary><div class="checks">${mods.map(m=>`<label><input type="checkbox" data-spmod value="${m.id}" ${st.mods.has(m.id)?'checked':''}><span>${esc(m.name)} <span class="muted small">· ${plural(m.reqs.length,'requirement')}</span></span></label>`).join('')}</div></details></div>
+  <div class="full"><label class="req">Requirements</label>${sel.length?`<div class="checks" data-testid="sp-reqs"><label><input type="checkbox" data-spall ${allOn?'checked':''} ${avail.length?'':'disabled'}><b>Select all (${avail.length} available)</b></label>${sel.map(m=>`<div class="small muted" style="margin:8px 0 2px">${esc(m.name)}</div>`+m.reqs.map(q=>{const o=taken(q.id);return `<label><input type="checkbox" data-spreq value="${q.id}" ${st.reqs.has(q.id)&&!o?'checked':''} ${o?'disabled':''}><span>${q.id} · ${esc(q.title)}${o?` <span class="badge b-gray">In ${esc(o.name)}</span>`:''}</span></label>`}).join('')).join('')}</div><span class="small muted">${st.reqs.size} selected</span>`:'<div class="muted small">Select modules to see their requirements.</div>'}</div>`};
+ openModal(s?'Edit Sprint':'Create Sprint',`<div class="form"><div id="spDyn" style="display:contents">${dyn()}</div>
+  ${field('sname','Sprint Name',inp('sname',s?.name||'','text','maxlength="80" placeholder="e.g. Sprint 2 – Catalog"'),1,1)}
+  <div class="full"><button type="button" class="btn sm" data-spagent data-testid="sp-agent">🤖 Suggest with Agent</button> <span class="small muted" id="spNote">Optional. The agent reads the approved PRD and HTML of the selected modules and suggests the goal and duration.</span></div>
+  ${field('goal','Sprint Goal',ta('goal',s?.goal||'','maxlength="500" rows="3" placeholder="What this sprint will deliver"'),0,1)}${field('start','Start Date',inp('start',s?.start||'','date'),1)}${field('end','End Date',inp('end',s?.end||'','date'),1)}</div>`,
+ {ok:s?'Save Sprint':'Create Sprint',wide:true,onOk:el=>{
+  if(!guard(isBA()&&s?.status!=='Completed'))return;
+  const d=formData(el);let err=validate(el,[['sname','Sprint Name'],['start','Start Date'],['end','End Date']]);
+  if(!err&&d.end<d.start){err='End Date cannot be before Start Date.';mark(el,'end')}
+  if(!err&&S.sprints.some(x=>x.id!==id&&norm(x.name)===norm(d.sname))){err='A sprint with this name already exists.';mark(el,'sname')}
+  if(!err&&!st.pid)err='Select a product.';if(!err&&!st.rid)err='Select a release.';if(!err&&!st.mods.size)err='Select at least one approved module.';
+  const reqIds=[...st.reqs].filter(r=>findReq(r)&&st.mods.has(findReq(r).m.id));
+  if(!err&&!reqIds.length)err='Select at least one requirement.';
+  const clash=reqIds.filter(r=>taken(r));if(!err&&clash.length)err=`${clash.join(', ')} is already in another sprint.`;
+  if(!err&&s){const lost=s.reqIds.filter(r=>!reqIds.includes(r)&&S.testcases.some(t=>t.sprintId===s.id&&t.reqId===r));if(lost.length)err=`${lost.join(', ')} already has test cases in this sprint, so it cannot be removed.`}
+  if(err){$('#merr').textContent=err;return}
+  const moduleIds=[...st.mods].filter(mi=>reqIds.some(r=>findReq(r).m.id===mi)),data={name:d.sname,start:d.start,end:d.end,goal:d.goal,moduleIds,reqIds};
+  if(s){Object.assign(s,data);if(s.status==='Draft')s.status='Planned'}
+  else{const n={id:uid('s'),status:'Planned',...data};S.sprints.push(n);UI.genSprint=n.id}
+  log(`${s?'Updated':'Created'} sprint "${d.sname}"`,st.pid);
+  done(s?'Sprint saved.':`Sprint created with ${plural(reqIds.length,'requirement')}. You can now generate its test cases.`)}});
+ const f=$('#modal form');
+ f.addEventListener('change',e=>{const t=e.target,v=t.value;
+  if(t.dataset.sp==='pid'){st.pid=v;st.rid='';st.mods.clear();st.reqs.clear()}
+  else if(t.dataset.sp==='rid'){st.rid=v;st.mods.clear();st.reqs.clear()}
+  else if(t.hasAttribute('data-spmod')){if(t.checked)st.mods.add(v);else{st.mods.delete(v);mod(v).reqs.forEach(q=>st.reqs.delete(q.id))}}
+  else if(t.hasAttribute('data-spall')){$$('[data-spreq]:not(:disabled)',f).forEach(c=>t.checked?st.reqs.add(c.value):st.reqs.delete(c.value))}
+  else if(t.hasAttribute('data-spreq')){t.checked?st.reqs.add(v):st.reqs.delete(v)}
+  else return;
+  const open=$('.msel',f)?.open;$('#spDyn').innerHTML=dyn();if(open&&st.rid)$('.msel',f).open=true;$('#merr').textContent=''});
+ f.addEventListener('click',e=>{const b=e.target.closest('[data-spagent]');if(!b)return;
+  const reqs=[...st.reqs].map(findReq).filter(Boolean);if(!reqs.length){$('#merr').textContent='Select the modules and requirements first, then ask the agent.';return}
+  b.disabled=true;b.innerHTML='<span class="spin">⏳</span> Analysing PRD and HTML…';$('#merr').textContent='';
+  setTimeout(()=>{if(!$('#spNote'))return;
+   const ms=[...new Set(reqs.map(x=>x.m))],n=reqs.length,weeks=n<=2?1:n<=5?2:3,names=ms.map(m=>m.name).join(' + ');
+   const sv=$('[name=start]',f),ev=$('[name=end]',f),nv=$('[name=sname]',f),gv=$('[name=goal]',f);
+   const start=sv.value?new Date(sv.value+'T00:00:00'):nextMonday(st.pid),end=new Date(start);end.setDate(end.getDate()+weeks*7-3);
+   if(!sv.value)sv.value=isoDay(start);ev.value=isoDay(end);
+   if(!nv.value.trim()){let k=S.sprints.length+1;while(S.sprints.some(x=>norm(x.name)===norm(`Sprint ${k} – ${names}`)))k++;nv.value=`Sprint ${k} – ${names}`}
+   gv.value=`Deliver ${names}: ${reqs.map(x=>x.r.title.replace(/\.$/,'')).join('; ')}. Build as described in the approved PRD (${ms.map(m=>m.name+' v'+m.version).join(', ')}) and HTML prototype.`;
+   $('#spNote').innerHTML=`🤖 Suggested from the approved PRD and HTML: ${plural(n,'requirement')} → <b>${weeks}-week sprint</b>. You can edit everything before creating.`;
+   b.disabled=false;b.textContent='🤖 Suggest again'},1200)});
+}
+
+
+/* ================= development & automation testing ================= */
+const DEV_STEPS=['Reading approved PRD and HTML prototype','Generating code for each requirement','Building and running unit checks','Deploying to the test environment','Build ready'];
+const failedOf=id=>sprintCases(id).filter(t=>t.exec==='Fail'||t.exec==='Blocked');
+function doneBlock(s){
+ if(s.dev?.state!=='done')return 'develop the sprint first (Development screen).';
+ const tc=sprintCases(s.id);if(!tc.length)return 'generate test cases first.';
+ const n=tc.filter(t=>t.exec!=='Pass').length;return n?`${plural(n,'test case')} not passed yet. Run the automation and fix defects.`:''}
+function pageDevelopment(){
+ const all=S.sprints.filter(s=>s.reqIds.length);
+ if(!all.length)return header('Development')+`<section class="card">${empty('No sprint yet. Plan a sprint first.','<a class="btn" href="#/sprints">Go to Sprint &amp; Test Cases</a>')}</section>`;
+ if(!all.some(s=>s.id===UI.execSprint))UI.execSprint=(all.find(s=>s.status==='In Progress')||all[0]).id;
+ const s=spr(UI.execSprint),d=s.dev,tcs=sprintCases(s.id),cnt=e=>tcs.filter(t=>t.exec===e).length,bad=failedOf(s.id),run=d?.state==='running',built=d?.state==='done',active=s.status==='In Progress',pass=cnt('Pass'),pct=tcs.length?Math.round(100*pass/tcs.length):0,why=doneBlock(s);
+ const step=(n,title,desc,body)=>`<div class="step"><div class="sn">${n}</div><div><b>${title}</b><div class="small muted" style="margin:2px 0 8px">${desc}</div>${body}</div></div>`;
+ const sel=`<select id="execSprint" aria-label="Sprint" data-testid="dev-sprint" style="width:auto;max-width:100%">${opts(all.map(x=>[x.id,`${x.name} (${x.status})`]),s.id)}</select>`;
+ const devLbl=run?'⏳ Developing…':built&&bad.length?'🔧 Fix defects & rebuild':built?'✔ Build ready':'⚙ Develop Sprint';
+ const panel=d?`<section class="agent" data-testid="dev-panel" aria-live="polite"><div class="ch"><h2 style="margin:0">🤖 Development Agent · Build ${d.build}${d.fix?' (defect fixes)':''}</h2>${badge(run?'In Progress':'Completed')}</div><div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="bar" style="flex:1"><i style="width:${run?d.step*25:100}%"></i></div><span class="small">${run?d.step*25:100}%</span></div><ol>${DEV_STEPS.map((l,i)=>{const st=i===4?(run?'wait':'ok'):i<d.step||!run?'ok':i===d.step?'run':'wait';return `<li class="${st==='ok'?'ok':st}"><span>${st==='ok'?'✅':st==='run'?'<span class="spin">⏳</span>':'⬜'}</span><span class="t">${i+1}. ${l}</span></li>`}).join('')}</ol></section>`:'';
+ return header('Development','Develop the sprint → Automation runs the test cases → Fix defects → Complete sprint')+
+ `<section class="card"><div class="steps">
+ ${step(1,'Agent develops the sprint','Builds the requirements of the sprint from the approved PRD and HTML prototype, then deploys to the test environment.',`<div class="actions">${sel}${btn(devLbl,'devBuild','','primary',(!active||run||(built&&!bad.length))?'disabled data-testid="dev-build"':'data-testid="dev-build"')}</div>${active?'':'<div class="small muted" style="margin-top:6px">Start the sprint first (Sprint &amp; Test Cases → Start Sprint).</div>'}`)}
+ ${step(2,'Automation runs the test cases','Runs the existing test cases of this sprint against the build. Only cases that have not passed are run.',`<div class="actions">${btn('🤖 Run Automation Tests','agentExec','','primary',(built&&!run&&toRun(s.id).length&&active)?'data-testid="dev-run"':'disabled data-testid="dev-run"')}<span class="small muted">${!tcs.length?'No test cases yet. ':!built?'Build the sprint first (step 1). ':`${plural(toRun(s.id).length,'case')} to run`}</span>${tcs.length?'':'<a class="btn sm" href="#/sprints/cases">Generate test cases</a>'}</div>`)}
+ ${step(3,'Review result and complete','Fix defects with the agent, run again, then complete the sprint when every test case passes.',`<div class="actions small">${EXEC.map(e=>`${badge(e)} ${cnt(e)}`).join(' ')}</div><div style="display:flex;gap:10px;align-items:center;margin:8px 0"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><span class="small" data-testid="dev-pct">${pct}% passed</span></div><div class="actions">${btn('Complete Sprint','sprintStatus',s.id+'|Completed','primary',(active&&!why)?'data-testid="dev-complete"':'disabled data-testid="dev-complete"')}<span class="small muted">${s.status==='Completed'?'Sprint completed.':why||'Ready to complete.'}</span></div>`)}
+ </div></section>${panel}
+ ${bad.length?`<section class="card"><div class="ch"><h2>Defects (${bad.length})</h2></div>${table(['Test case','Requirement','Result','Observed'],bad.map(t=>`<tr><td><b>${t.id}</b><div class="small muted">${esc(t.title)}</div></td><td>${t.reqId}</td><td>${badge(t.exec)}</td><td class="small">${esc(t.actual)}</td></tr>`),'')}</section>`:''}`}
+
+/* --- test cases: agent generates → Excel sheet shown on the page → BA executes --- */
+const tcFilter=()=>UI.filters.tc||(UI.filters.tc={q:'',sprintId:'',moduleId:'',exec:''});
+function filteredTC(){const f=tcFilter();return S.testcases.filter(t=>['sprintId','moduleId','exec'].every(k=>!f[k]||t[k]===f[k])&&(!f.q||norm(`${t.id} ${t.title} ${t.reqId} ${t.type}`).includes(norm(f.q))))}
+function agentCases(s){ // what the agent would produce for every requirement in the sprint
+ const out=[];
+ s.reqIds.forEach(rid=>{const x=findReq(rid);if(!x)return;
+  const have=new Set(S.testcases.filter(t=>t.reqId===rid).map(t=>norm(t.title)));
+  templates(x.r).forEach(t=>{if(!have.has(norm(t.title)))out.push(Object.assign({productId:x.m.productId,releaseId:x.m.releaseId,moduleId:x.m.id,sprintId:s.id,reqId:rid,pre:`Module "${x.m.name}" is deployed to the test environment and test data is available.`,actual:'',exec:'Not Executed'},t))})});
+ return out}
+function caseList(){
+ const gs=S.sprints.filter(s=>s.reqIds.length&&s.status!=='Completed');if(!gs.some(s=>s.id===UI.genSprint))UI.genSprint=gs[0]?.id;
+ const f=tcFilter(), list=filteredTC(), count=e=>list.filter(t=>t.exec===e).length;
+ const staged=S.staged?.[UI.genSprint];
+ const xs=S.sprints.filter(s=>sprintCases(s.id).length);if(!xs.some(s=>s.id===UI.execSprint))UI.execSprint=(xs.find(s=>toRun(s.id).length)||xs[0])?.id;
+ const step=(n,title,body)=>`<div class="step"><div class="sn">${n}</div><div><b>${title}</b><div class="small muted" style="margin:2px 0 8px">${body[0]}</div>${body[1]}</div></div>`;
+ const uniq=k=>[...new Set(S.testcases.map(t=>t[k]))];
+ return `<section class="card"><div class="steps">
+ ${step(1,'Agent generates test cases',[`For every requirement in the sprint. The Excel sheet opens below on this page.`,gs.length?`<div class="actions"><select id="genSprint" aria-label="Sprint" style="width:auto;max-width:100%">${opts(gs.map(s=>[s.id,s.name]),UI.genSprint)}</select>${btn(UI.tcGen?.state==='running'?'⏳ Generating…':'⚡ Generate Test Cases','genTC','','primary',UI.tcGen?.state==='running'?'disabled':'')}</div>${staged?`<div class="small muted" style="margin-top:6px">Last generated: ${plural(staged.n,'test case')} · ${stamp(staged.at)}</div>`:''}`:'<a class="btn sm" href="#/sprints/planning">Plan a sprint first</a>'])}
+ ${step(2,'Run them in Development',[`Automation runs the cases above against the sprint build. Develop the sprint first, then run the tests.`,'<a class="btn sm primary" href="#/development" data-testid="go-dev">Open Development</a>'])}
+ </div></section>
+ ${tcGenPanel()}${crPanel()}<section class="card"><div class="ch"><h2>Test cases (${S.testcases.length})</h2><div class="actions">${btn('✏️ Change Requirement','reqChange','','','data-testid="cr-open"')}${btn('+ Add Test Case','editTC','','','data-testid="tc-add"')}${btn('⬇ Download Excel','download','','',list.length?'':'disabled')}</div></div>
+ ${S.testcases.length?`<div class="filters"><input data-filter="tc.q" placeholder="Search ID, title, requirement" value="${esc(f.q)}" aria-label="Search test cases"><select data-filter="tc.sprintId" aria-label="Sprint">${opts(uniq('sprintId').map(v=>[v,spr(v)?.name||v]),f.sprintId,'All sprints')}</select><select data-filter="tc.moduleId" aria-label="Module">${opts(uniq('moduleId').map(v=>[v,mod(v)?.name||v]),f.moduleId,'All modules')}</select><select data-filter="tc.exec" aria-label="Execution status">${opts(EXEC,f.exec,'All results')}</select></div>`:''}
+ ${list.length?xlGrid(list):empty(S.testcases.length?'No test cases match the search or filters.':'No test cases yet. Select a sprint and click Generate Test Cases (step 1).')}</section>${crList()}`}
+/* ================= requirement change & sync agent ================= */
+const CR_STEPS=[['analyse','Analysing the change'],['impact','Finding impacted artifacts'],['req','Updating Detailed Requirements'],['prd','Updating PRD'],['html','Updating HTML Prototype'],['video','Updating Video Guide'],['tc','Updating Test Cases'],['done','Ready for your review']];
+const UI_WORDS=/\b(field|button|screen|page|display|show|dropdown|tab|form|popup|modal|link|icon|message|label|column|layout|menu)\b/i;
+const crOpen=m=>S.changes.find(c=>c.moduleId===m.id&&(c.status==='Processing'||c.status==='Ready for Review'));
+const rev=x=>x?.rev||1;
+function crStatus(c){if(c.status!=='Published')return c.status;const m=mod(c.moduleId),v=m.versions.find(x=>x.v===c.version);
+ return v?.status==='Approved'?'Approved':v?.status==='Changes Requested'?'Changes Requested':'Awaiting PO Reapproval'}
+function crImpact(c){
+ const m=mod(c.moduleId),b=c.before,a=c.after,added=a.descs.filter(x=>!b||!b.descs.includes(x)),removed=b?b.descs.filter(x=>!a.descs.includes(x)):[];
+ const titleCh=!b||b.title!==a.title,ui=titleCh||[...added,...removed].some(x=>UI_WORDS.test(x));
+ const req={id:c.reqId,title:a.title,details:{descs:a.descs,files:[],comment:''}};
+ const sid=c.type==='add'?c.sprintId:sprintOfReq(c.reqId)?.id;
+ const old=S.testcases.filter(t=>t.reqId===c.reqId),agentOld=old.filter(t=>t.src!=='Manual'),manual=old.filter(t=>t.src==='Manual');
+ const key=t=>norm(t.title)+'|'+norm(t.steps)+'|'+norm(t.expected);
+ const fresh=sid?templates(req).map(t=>Object.assign({productId:m.productId,releaseId:m.releaseId,moduleId:m.id,sprintId:sid,reqId:c.reqId,pre:`Module "${m.name}" is deployed to the test environment and test data is available.`,src:'Agent'},t)):[];
+ const keep=agentOld.filter(t=>fresh.some(f=>key(f)===key(t))),retire=agentOld.filter(t=>!keep.includes(t)),add=fresh.filter(f=>!agentOld.some(t=>key(t)===key(f)));
+ return {req:true,prd:true,html:ui,video:ui,tc:retire.length+add.length+manual.length>0,why:{html:ui?(titleCh?'Requirement title changed':'Screen-related text changed'):'Only business wording changed; screens are the same',tc:sid?'':'Requirement is not in a sprint yet'},
+  added,removed,keepIds:keep.map(t=>t.id),retire:retire.map(t=>({id:t.id,title:t.title,exec:t.exec})),addTC:add,manualIds:manual.map(t=>t.id),sid}}
+function runChange(c){
+ clearTimeout(UI.crT);UI.crT=setTimeout(()=>{const x=S.changes.find(y=>y.id===c.id);if(!x||x.status!=='Processing')return;
+  if(x.step===1)x.impact=crImpact(x);x.step++;
+  if(x.step>=7){x.status='Ready for Review';save();if(route()[0]==='sprints')render();toast(`${x.id}: impact analysed. Review the changes before publishing.`);return}
+  save();if(route()[0]==='sprints')render();runChange(x)},c.impact&&c.impact[CR_STEPS[c.step][0]]===false?350:850)}
+function crPanel(){
+ const c=S.changes.find(x=>x.status==='Processing')||S.changes.find(x=>x.status==='Ready for Review');if(!c)return '';
+ const run=c.status==='Processing',pct=Math.round((run?c.step:7)/7*100);
+ return `<section class="agent" id="crPanel" data-testid="cr-panel" aria-live="polite"><div class="ch"><h2 style="margin:0">🤖 Requirement Change Agent · ${c.id} · ${c.reqId}</h2>${badge(run?'In Progress':'Ready for Review')}</div><div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><span class="small">${pct}%</span></div><ol>${CR_STEPS.map(([k,l],i)=>{
+  const skip=c.impact&&c.impact[k]===false,st=k==='done'?(run?'wait':'ok'):i<c.step||(!run)?(skip?'skip':'ok'):run&&i===c.step?'run':'wait';
+  const why=k==='html'||k==='video'?c.impact?.why.html:k==='tc'?c.impact?.why.tc:'';
+  return `<li class="${st==='skip'?'wait':st}"><span>${st==='ok'?'✅':st==='skip'?'⏭️':st==='run'?'<span class="spin">⏳</span>':'⬜'}</span><span class="t">${i+1}. ${l}</span><span class="small muted">${st==='skip'?'Not impacted – kept as is'+(why?' ('+esc(why)+')':''):st==='ok'?(k==='done'?'Nothing is published until you confirm':'Done'):st==='run'?'Working…':'Waiting'}</span></li>`}).join('')}</ol>${run?'':`<div class="mfoot">${btn('Discard','discardChange',c.id,'')}${btn('Review changes','reviewChange',c.id,'primary','data-testid="cr-review"')}</div>`}</section>`}
+function crList(){
+ if(!S.changes.length)return '';
+ return `<section class="card"><h2>Requirement changes (${S.changes.length})</h2>${table(['Change','Requirement','Type','Impacted','Status',''],[...S.changes].reverse().map(c=>`<tr><td><b>${c.id}</b><div class="small muted">${stamp(c.at)}</div></td><td>${c.reqId} · ${esc(c.after.title)}<div class="small muted">${esc(mod(c.moduleId).name)}</div></td><td>${c.type==='add'?'New requirement':'Modified'}</td><td class="small">${c.impact?['req','prd','html','video','tc'].filter(k=>c.impact[k]).map(k=>({req:'Requirements',prd:'PRD',html:'HTML',video:'Video',tc:'Test cases'})[k]).join(', '):'—'}</td><td>${badge(crStatus(c))}</td><td>${btn(c.status==='Ready for Review'?'Review':'View','reviewChange',c.id,'sm')}</td></tr>`),'')}</section>`}
+const diffList=(arr,other,cls)=>arr.length?`<ol style="margin:0;padding-left:18px">${arr.map(x=>`<li class="pre ${other.includes(x)?'':cls}">${esc(x)}</li>`).join('')}</ol>`:'<span class="muted">—</span>';
+function reviewChange(id){
+ const c=S.changes.find(x=>x.id===id),m=mod(c.moduleId),im=c.impact,live=c.status==='Ready for Review',po=USERS[prod(m.productId).ownerId].name;
+ const after=live?m.reqs.map(q=>q.id===c.reqId?{...q,title:c.after.title,details:{...D(q),descs:c.after.descs}}:q).concat(c.type==='add'?[{id:c.reqId,title:c.after.title,details:{descs:c.after.descs,files:[],comment:''}}]:[]):(m.versions.find(v=>v.v===c.version)?.reqs||m.reqs);
+ const row=(k,l)=>`<tr><td>${l}</td><td>${im[k]?badge('Updated'):'<span class="badge">Not impacted</span>'}</td><td class="small">${k==='tc'?(im[k]?`${im.retire.length} retired · ${im.addTC.length} new · ${im.keepIds.length} unchanged${im.manualIds.length?` · ${im.manualIds.length} manual reset for re-run`:''}`:esc(im.why.tc||'No test case affected')):k==='req'?`${c.reqId} ${c.type==='add'?'added':'updated'}`:im[k]?`rev ${rev(m[k])}${live?` → rev ${rev(m[k])+1}`:''}`:`Kept rev ${rev(m[k])}${k!=='prd'?' – '+esc(im.why.html):''}`}</td></tr>`;
+ const tcs=c.status==='Published'?(c.newIds||[]).map(i=>S.testcases.find(t=>t.id===i)).filter(Boolean):im.addTC;
+ const body=`${live?`<div class="note n-info">Nothing is published yet. <b>Confirm &amp; Publish</b> applies the change, creates module v${m.version+1} and sends it to ${esc(po)} for reapproval. Approved v${m.version} stays in version history.</div>`:`<div class="note">${c.status==='Discarded'?'This change was discarded. Nothing was changed.':`Published as module v${c.version} · ${badge(crStatus(c))}`}</div>`}
+ <p class="small"><b>Reason:</b> ${esc(c.reason)}</p>
+ <h3>Impact</h3>${table(['Artifact','Impact','Result'],[row('req','Detailed Requirements'),row('prd','PRD'),row('html','HTML Prototype'),row('video','Video Guide'),row('tc','Test Cases')],'')}
+ <h3>Requirement ${c.reqId}: old vs new</h3><div class="cmp"><div><div class="small muted">Old${c.type==='add'?'':' (approved)'}</div>${c.before?`<b>${esc(c.before.title)}</b>${diffList(c.before.descs,c.after.descs,'del')}`:'<span class="muted">New requirement – did not exist</span>'}</div><div><div class="small muted">New</div><b class="${c.before&&c.before.title!==c.after.title?'ins':''}">${esc(c.after.title)}</b>${diffList(c.after.descs,c.before?.descs||[],'ins')}</div></div>
+ <h3>Test cases</h3>${im.retire.length||tcs.length||im.manualIds.length?`<div class="cmp"><div><div class="small muted">Retired (outdated)</div>${im.retire.length?im.retire.map(t=>`<div class="del small">${t.id} · ${esc(t.title)}</div>`).join(''):'<span class="muted small">None</span>'}${im.manualIds.length?`<div class="small" style="margin-top:6px">Manual, kept and reset to Not Executed: ${im.manualIds.join(', ')}</div>`:''}</div><div><div class="small muted">New</div>${tcs.length?tcs.map(t=>`<div class="ins small">${t.id?t.id+' · ':''}${esc(t.title)}</div>`).join(''):'<span class="muted small">None</span>'}</div></div>`:`<p class="small muted">${esc(im.why.tc||'No test case affected.')}</p>`}
+ <h3>Traceability</h3><p class="small">${c.reqId} → PRD rev ${rev(m.prd)+(live&&im.prd?1:0)} → HTML rev ${rev(m.html)+(live&&im.html?1:0)} → Video rev ${rev(m.video)+(live&&im.video?1:0)} → ${[...im.keepIds,...(c.newIds||[]),...im.manualIds].join(', ')||(live&&tcs.length?plural(tcs.length,'new test case'):'no test cases')}</p>
+ <details class="rq"><summary>Preview: updated PRD</summary><div>${prdView(m,after)}</div></details>
+ ${im.html?`<details class="rq"><summary>Preview: updated HTML prototype</summary><div>${outputView('html',m,after)}</div></details>`:''}
+ ${im.video?`<details class="rq"><summary>Preview: updated video guide scenes</summary><div><ol>${after.map(q=>`<li${q.id===c.reqId?' class="ins"':''}><b>${q.id}: ${esc(q.title)}</b><div class="small pre">${esc(descText(q))}</div></li>`).join('')}</ol></div></details>`:''}`;
+ openModal(`${c.id} · ${c.type==='add'?'New requirement':'Requirement change'}`,body,live?{wide:true,ok:'Confirm & Publish',cls:'primary',left:btn('Discard change','discardChange',c.id,'danger'),onOk:()=>publishChange(c.id)}:{wide:true,cancel:'Close'})}
+function publishChange(id){
+ const c=S.changes.find(x=>x.id===id),m=mod(c.moduleId),im=c.impact;if(!guard(isBA()&&c.status==='Ready for Review'&&m.status==='Approved'))return;
+ if(c.type==='add')m.reqs.push({id:c.reqId,title:c.after.title,details:{descs:c.after.descs,files:[],comment:''}});
+ else{const q=m.reqs.find(x=>x.id===c.reqId);q.title=c.after.title;q.details={...D(q),descs:c.after.descs}}
+ ['prd','html','video'].forEach(k=>{if(im[k])m[k]={at:nowISO(),rev:rev(m[k])+1}});
+ const gone=new Set(im.retire.map(t=>t.id));S.testcases=S.testcases.filter(t=>!gone.has(t.id));
+ c.newIds=im.addTC.map(t=>{addTC(clone(t));return S.testcases.at(-1).id});
+ S.testcases.filter(t=>im.manualIds.includes(t.id)).forEach(t=>{t.exec='Not Executed';t.actual=''});
+ if(c.type==='add'&&im.sid){const sp=spr(im.sid);if(!sp.reqIds.includes(c.reqId))sp.reqIds.push(c.reqId)}
+ m.version++;m.versions.push({v:m.version,at:nowISO(),status:'Resubmitted',feedback:'',reqs:clone(m.reqs),change:c.id});m.status='Resubmitted';m.feedback='';
+ hist(m,'Resubmitted',`${c.id}: ${c.type==='add'?'added':'changed'} ${c.reqId}. ${c.reason}`);
+ c.status='Published';c.version=m.version;c.publishedAt=nowISO();
+ log(`Published ${c.id} (${c.reqId}) and sent "${m.name}" v${m.version} for reapproval`,m.productId);
+ done(`${c.id} published. "${m.name}" v${m.version} sent to the Product Owner for reapproval.`)}
+function changeModal(rid){
+ const mods=S.modules.filter(m=>m.status==='Approved'&&!crOpen(m));
+ const pre=rid?findReq(rid):null,st={type:'modify',mid:pre&&mods.includes(pre.m)?pre.m.id:'',rid:pre&&mods.includes(pre.m)?rid:''};
+ const dyn=()=>{const m=mod(st.mid),q=m?.reqs.find(x=>x.id===st.rid),sps=m?S.sprints.filter(x=>x.status!=='Completed'&&x.moduleIds.includes(m.id)):[];
+  return `<div class="full"><label>What do you want to do?</label><div class="actions"><label style="font-weight:400"><input type="radio" name="crtype" value="modify" ${st.type==='modify'?'checked':''} style="width:auto"> Modify an existing requirement</label><label style="font-weight:400"><input type="radio" name="crtype" value="add" ${st.type==='add'?'checked':''} style="width:auto"> Add a missing requirement</label></div></div>
+  ${field('cr_mod','Approved module',`<select id="f_cr_mod" data-cr="mid" data-testid="cr-module">${opts(mods.map(x=>[x.id,`${x.name} · ${prod(x.productId).name}`]),st.mid,'Select module')}</select>`,1,st.type==='add')}
+  ${st.type==='modify'?field('cr_req','Requirement',`<select id="f_cr_req" data-cr="rid" data-testid="cr-req" ${m?'':'disabled'}>${opts((m?.reqs||[]).map(x=>[x.id,`${x.id} · ${x.title}`]),st.rid,m?'Select requirement':'Select a module first')}</select>`,1):''}
+  ${field('crtitle','Requirement title',inp('crtitle',q?.title||'','text','maxlength="160" placeholder="e.g. Customer can save a card for faster checkout"'),1,1)}
+  ${field('crdesc','Requirement description',ta('crdesc',q?D(q).descs.join('\n'):'','rows="4" placeholder="One point per line" data-testid="cr-desc"')+'<span class="small muted">One point per line. Each line becomes one description.</span>',1,1)}
+  ${st.type==='add'?field('crsprint','Add to sprint',`<select id="f_crsprint" name="crsprint" ${m?'':'disabled'}>${opts(sps.map(x=>[x.id,x.name]),'','Not now (no test cases yet)')}</select>`,0,1):''}
+  ${field('crreason','Reason for change',ta('crreason','','rows="2" maxlength="300" placeholder="Why is this change needed?"'),1,1)}`};
+ openModal('Change Requirement',`<p class="small muted">Saving starts the Requirement Change Agent. It updates only the impacted artifacts (requirements, PRD, HTML, video guide, test cases) and shows you old vs new before anything is published.</p>${mods.length?`<div class="form" id="crDyn">${dyn()}</div>`:empty('No approved module is available. Modules waiting for PO reapproval or with an open change cannot be changed again yet.')}`,
+ {ok:'Save & Run Agent',wide:true,onOk:el=>{
+  if(!mods.length)return closeModal();if(!guard(isBA()))return;const d=formData(el),m=mod(st.mid);let err='';
+  if(!m)err='Select an approved module.';else if(st.type==='modify'&&!st.rid)err='Select the requirement to change.';
+  const descs=(d.crdesc||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!err)err=validate(el,[['crtitle','Requirement title'],['crdesc','Requirement description'],['crreason','Reason for change']]);
+  const q=m&&st.type==='modify'?m.reqs.find(x=>x.id===st.rid):null;
+  if(!err&&m.reqs.some(x=>x!==q&&norm(x.title)===norm(d.crtitle))){err='A requirement with this title already exists in this module.';mark(el,'crtitle')}
+  if(!err&&q&&q.title===d.crtitle&&JSON.stringify(D(q).descs)===JSON.stringify(descs))err='Nothing changed. Edit the title or description first.';
+  if(err){$('#merr').textContent=err;return}
+  const c={id:nextId('cr','CR-'),type:st.type,moduleId:m.id,reqId:q?q.id:nextId('req','REQ-'),sprintId:st.type==='add'?d.crsprint||'':'',before:q?{title:q.title,descs:[...D(q).descs]}:null,after:{title:d.crtitle,descs},reason:d.crreason,status:'Processing',step:0,impact:null,at:nowISO(),by:me().name};
+  S.changes.push(c);log(`Started ${c.id} for ${c.reqId} in "${m.name}"`,m.productId);UI.filters.tc={q:'',sprintId:'',moduleId:'',exec:''};
+  done(`${c.id} saved. The Requirement Change Agent is analysing the impact.`);runChange(c)}});
+ const f=$('#modal form');
+ f.addEventListener('change',e=>{const t=e.target;if(t.name==='crtype'){st.type=t.value;st.rid=''}else if(t.dataset.cr==='mid'){st.mid=t.value;st.rid=''}else if(t.dataset.cr==='rid')st.rid=t.value;else return;
+  const keep=$('[name=crreason]',f)?.value||'';$('#crDyn').innerHTML=dyn();$('[name=crreason]',f).value=keep;$('#merr').textContent=''})}
+function tcModal(id){
+ const t=id?S.testcases.find(x=>x.id===id):null,reqs=S.sprints.flatMap(sp=>sp.reqIds.map(r=>({r,sp}))).filter(x=>findReq(x.r));
+ openModal(t?`Edit ${t.id}`:'Add Test Case',`<div class="form">${field('tcreq','Requirement',`<select id="f_tcreq" name="tcreq" ${t?'disabled':''}>${opts(reqs.map(x=>[x.r,`${x.r} · ${findReq(x.r).r.title} (${x.sp.name})`]),t?.reqId||'','Select requirement')}</select>`,1,1)}
+  ${field('tctitle','Test Case Title',inp('tctitle',t?.title||'','text','maxlength="200"'),1,1)}${field('tcscen','Test Scenario',inp('tcscen',t?.scenario||'','text','maxlength="200"'),0,1)}
+  ${field('tcpre','Preconditions',ta('tcpre',t?.pre||'','rows="2"'),0,1)}${field('tcdata','Test Data',ta('tcdata',t?.data||'','rows="2"'),0,1)}
+  ${field('tcsteps','Test Steps',ta('tcsteps',t?.steps||'','rows="4" placeholder="1. ...\n2. ..."'),1,1)}${field('tcexp','Expected Result',ta('tcexp',t?.expected||'','rows="2"'),1,1)}
+  ${field('tcpri','Priority',sel('tcpri',PRIORITIES,t?.priority||'Medium'),1)}${field('tctype','Test Type',sel('tctype',TYPES,t?.type||'Positive'),1)}
+  ${t?field('tcexec','Execution Status',sel('tcexec',EXEC,t.exec),1)+field('tcact','Actual Result',ta('tcact',t.actual||'','rows="2"'),0,1):''}</div>`,
+ {ok:t?'Save Test Case':'Add Test Case',wide:true,onOk:el=>{
+  if(!guard(isBA()))return;const d=formData(el);const rid=t?t.reqId:d.tcreq;
+  let err=t||rid?'':'Select a requirement.';if(!err)err=validate(el,[['tctitle','Test Case Title'],['tcsteps','Test Steps'],['tcexp','Expected Result']]);
+  if(!err&&S.testcases.some(x=>x!==t&&x.reqId===rid&&norm(x.title)===norm(d.tctitle))){err='This requirement already has a test case with this title.';mark(el,'tctitle')}
+  if(!err&&t&&(d.tcexec==='Fail'||d.tcexec==='Blocked')&&!d.tcact){err='Enter the Actual Result for a failed or blocked test case.';mark(el,'tcact')}
+  if(err){$('#merr').textContent=err;return}
+  const data={title:d.tctitle,scenario:d.tcscen,pre:d.tcpre,data:d.tcdata,steps:d.tcsteps,expected:d.tcexp,priority:d.tcpri,type:d.tctype};
+  if(t)Object.assign(t,data,{exec:d.tcexec,actual:d.tcact});
+  else{const {m}=findReq(rid);addTC(Object.assign({productId:m.productId,releaseId:m.releaseId,moduleId:m.id,sprintId:sprintOfReq(rid).id,reqId:rid,src:'Manual'},data))}
+  log(`${t?'Updated':'Added'} test case ${t?t.id:S.testcases.at(-1).id} for ${rid}`,findReq(rid).m.productId);done(t?'Test case saved.':`Test case ${S.testcases.at(-1).id} added for ${rid}.`)}})}
+const TC_STEPS=['Reading approved requirements','Generating positive and negative cases','Generating validation, boundary and exception cases','Building the Excel sheet','Completed'];
+function tcGenPanel(){
+ const g=UI.tcGen;if(!g||!spr(g.sid))return '';const run=g.state==='running',d=run?g.step:4;
+ return `<section class="agent" id="tcGenPanel" data-testid="tc-gen-panel" aria-live="polite"><div class="ch"><h2 style="margin:0">🤖 Test Case Agent · ${esc(spr(g.sid).name)}</h2>${badge(run?'In Progress':'Completed')}</div><div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="bar" style="flex:1"><i style="width:${d*25}%"></i></div><span class="small">${d*25}%</span></div><ol>${TC_STEPS.map((l,i)=>{const st=i===4?(run?'wait':'ok'):i<d?'ok':run&&i===g.step?'run':'wait';
+  return `<li class="${st}"><span>${st==='ok'?'✅':st==='run'?'<span class="spin">⏳</span>':'⬜'}</span><span class="t">${i+1}. ${l}</span><span class="small muted">${st==='ok'?(i===0?plural(g.reqs,'requirement'):i===4?`${plural(g.n,'test case')} in the sheet below`:'Done'):st==='run'?'Working…':'Waiting'}</span></li>`}).join('')}</ol></section>`}
+const tcFile=()=>{const s=spr(tcFilter().sprintId);return s?`TestCases_${s.name.replace(/[^\w-]+/g,'_')}.xlsx`:`TestCases_All_${new Date().toISOString().slice(0,10)}.xlsx`};
+function xlGrid(list){
+ return `<div class="xl" data-testid="tc-grid"><div class="xlbar"><span>📗 <b>${esc(tcFile())}</b> · Sheet: Test Cases</span><span>${plural(list.length,'row')} · ${TC_COLS.length} columns</span></div><div class="xlw" tabindex="0" aria-label="Test case sheet"><table class="xlt"><thead><tr class="cl"><th class="rn"></th>${TC_COLS.map((c,i)=>`<th>${colName(i)}</th>`).join('')}</tr><tr class="hd"><th class="rn">1</th>${TC_COLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${list.map(tcRow).map((t,r)=>`<tr><td class="rn">${r+2}</td>${TC_COLS.map(([k,,w])=>`<td style="min-width:${Math.round(w*6.2)}px;max-width:${Math.round(w*8.5)}px">${k==='id'?`<a href="#/sprints/cases" data-act="viewTC" data-id="${t.id}">${t.id}</a>`:k==='exec'?badge(t.exec):esc(t[k]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+
+
+/* ================= actions ================= */
+const A={
+ closeModal,
+ menu:()=>$('.side').classList.toggle('open'),
+ reset:()=>confirmBox('Reset demo data','All changes will be replaced with the original sample data.','Reset',()=>{const u=S.user;S=seed();S.user=u;UI.drafts={};UI.filters={};UI.release={};UI.open.clear();save();closeModal();go('#/dashboard');toast('Sample data restored.')}),
+ apTab:k=>{UI.filters.approvals={view:k};render()},
+ delProduct:id=>{const p=prod(id);if(!guard(isBA()&&p.status==='Draft'))return;confirmDelete(`product "${p.name}" with its releases and modules`,()=>{S.products=S.products.filter(x=>x!==p);S.releases=S.releases.filter(r=>r.productId!==id);S.modules=S.modules.filter(m=>m.productId!==id);done('Product deleted.')})},
+ editRelease:key=>{const [pid,rid]=key.split('|'),p=prod(pid),r=rid?rel(rid):null;if(!guard(productEditable(p)))return;
+  openModal(r?'Edit Release':'Add Release',`<div class="form">${field('rname','Release Name',inp('rname',r?.name||'','text','maxlength="80"'),1)}${field('version','Version',inp('version',r?.version||'','text','maxlength="20" placeholder="e.g. 1.0"'),1)}${field('desc','Description',ta('desc',r?.desc||''),0,1)}${field('start','Start Date',inp('start',r?.start||'','date'),1)}${field('target','Target Date',inp('target',r?.target||'','date'),1)}${field('priority','Priority',sel('priority',PRIORITIES,r?.priority||'Medium'),1)}${field('status','Status',sel('status',REL_STATUS,r?.status||'Planned'),1)}</div>`,{ok:'Save Release',onOk:el=>{
+   const d=formData(el);let err=validate(el,[['rname','Release Name'],['version','Version'],['start','Start Date'],['target','Target Date']]);
+   if(!err&&d.target<d.start){err='Target Date cannot be before Start Date.';mark(el,'target')}
+   const others=relsOf(pid).filter(x=>x.id!==rid);
+   if(!err&&others.some(x=>norm(x.name)===norm(d.rname))){err='A release with this name already exists.';mark(el,'rname')}
+   if(!err&&others.some(x=>norm(x.version)===norm(d.version))){err='This version number is already used.';mark(el,'version')}
+   if(err){$('#merr').textContent=err;return}
+   const data={name:d.rname,version:d.version,desc:d.desc,start:d.start,target:d.target,priority:d.priority,status:d.status};
+   if(r)Object.assign(r,data);else S.releases.push({id:uid('r'),productId:pid,...data});done(r?'Release updated.':'Release added.')}})},
+ delRelease:id=>{const r=rel(id);if(!guard(productEditable(prod(r.productId))))return;const n=S.modules.filter(m=>m.releaseId===id).length;
+  if(n){toast(`Cannot delete: ${plural(n,'module')} belong to this release. Delete them in Scope Management first.`,true);return}
+  confirmDelete(`release "${r.name}"`,()=>{S.releases=S.releases.filter(x=>x!==r);done('Release deleted.')})},
+ viewModule:viewModuleModal,
+ editModule:key=>{const [pid,mid]=key.split('|');if(guard(productEditable(prod(pid))))moduleModal(pid,mid)},
+ addReqRow:()=>{const box=$('#rqrows');box.insertAdjacentHTML('beforeend',`<div style="display:flex;gap:6px;margin-bottom:8px" class="rqrow"><input class="rqi" data-rid="" maxlength="250" placeholder="Describe a requirement" aria-label="Requirement">${btn('✕','rmReqRow','','sm danger','aria-label="Remove requirement"')}</div>`);box.lastElementChild.querySelector('input').focus()},
+ rmReqRow:(id,el)=>{if($$('.rqrow').length<2){$('#merr').textContent='A module needs at least one requirement.';return}el.closest('.rqrow').remove()},
+ delModule:id=>{const m=mod(id);if(!guard(productEditable(prod(m.productId))))return;confirmDelete(`module "${m.name}" and its requirements`,()=>{S.modules=S.modules.filter(x=>x!==m);done('Module deleted.')})},
+ submitProduct:id=>{const p=prod(id);if(!guard(productEditable(p)))return;const miss=[];
+  if(!relsOf(id).length)miss.push('at least one release');if(!modsOf(id).length)miss.push('at least one module');
+  if(miss.length){toast('Cannot submit. Add '+miss.join(' and ')+'.',true);return}
+  const f=$('#productForm');if(f){const d=formData(f);if(d.name!==p.name||d.desc!==p.desc||d.owner!==p.ownerId){toast('Save your Product Details changes before submitting.',true);return}}
+  const re=p.status==='Changes Requested';
+  confirmBox(re?'Resubmit for approval':'Submit for approval',`Send the product, ${plural(relsOf(id).length,'release')} and ${plural(modsOf(id).length,'module')} to ${USERS[p.ownerId].name}? Editing will be locked.`,re?'Resubmit':'Submit',()=>{
+   if(re){hist(p,'Resubmitted');p.status='Resubmitted'}else{hist(p,'Submitted');hist(p,'Pending PO Approval');p.status='Pending PO Approval'}
+   log(`${re?'Resubmitted':'Submitted'} product "${p.name}" for approval`,id);done(`Sent to ${USERS[p.ownerId].name} for approval.`)})},
+ approve:key=>{const [kind,id]=key.split('|'),x=kind==='product'?prod(id):mod(id),p=kind==='product'?x:prod(x.productId);
+  if(!guard(!isBA()&&pending(x)&&p.ownerId===S.user))return;
+  confirmBox('Approve '+kind,`Approve ${kind==='product'?'the product, releases and scope of':'the module package'} "${x.name}"?`,'Approve',()=>{x.status='Approved';x.feedback='';hist(x,'Approved');if(kind==='module'){x.versions.at(-1).status='Approved'}log(`Approved ${kind} "${x.name}"`,p.id);done(`"${x.name}" approved.`)},'success')},
+ requestChanges:key=>{const [kind,id]=key.split('|'),x=kind==='product'?prod(id):mod(id),p=kind==='product'?x:prod(x.productId);
+  if(!guard(!isBA()&&pending(x)&&p.ownerId===S.user))return;
+  openModal('Request Changes',field('feedback','Feedback for the BA',ta('feedback','','maxlength="1000"'),1),{ok:'Send Feedback',onOk:el=>{const fb=formData(el).feedback;if(fb.length<5){mark(el,'feedback');$('#merr').textContent='Feedback is required (at least 5 characters).';return}
+   x.status='Changes Requested';x.feedback=fb;hist(x,'Changes Requested',fb);if(kind==='module'){Object.assign(x.versions.at(-1),{status:'Changes Requested',feedback:fb})}log(`Requested changes on ${kind} "${x.name}"`,p.id);done('Feedback sent to the BA.')}})},
+ discard:()=>{const f=$('.reqForm');if(f)$$('.rqblock',f).forEach(b=>delete UI.drafts[b.dataset.rid]);render();toast('Unsaved changes discarded.')},
+ addDesc:rid=>{const f=$('.reqForm');collectReqs(f);const q=findReq(rid).r,d=UI.drafts[rid]||{...D(q),descs:[...D(q).descs]};if(!d.descs.length)d.descs.push('');d.descs.push('');UI.drafts[rid]=d;UI.open.add(rid);render();const t=$$(`[data-rid="${rid}"] textarea.dsc`).at(-1);t?.focus()},
+ rmDesc:key=>{const [rid,j]=key.split('|'),f=$('.reqForm');collectReqs(f);const q=findReq(rid).r,d=UI.drafts[rid]||{...D(q),descs:[...D(q).descs]};if(d.descs.length<2){d.descs=['']}else d.descs.splice(+j,1);UI.drafts[rid]=d;render()},
+ rmFile:key=>{const [rid,j]=key.split('|'),f=$('.reqForm');collectReqs(f);const q=findReq(rid).r,d=UI.drafts[rid]||{...D(q),descs:[...D(q).descs]};d.files=d.files.filter((x,i)=>i!==+j);UI.drafts[rid]=d;render();toast('Attachment removed. Save to keep the change.')},
+ saveNote:key=>{const [mid,k]=key.split('|'),m=mod(mid);if(!guard(moduleEditable(m)))return;m.notes=m.notes||{};m.notes[k]=($(`[data-note="${k}"]`)?.value||'').trim();save();toast('Comment saved.')},
+
+ generate:key=>{const [mid,k]=key.split('|'),m=mod(mid);if(!guard(moduleEditable(m)&&!OUT[k].need(m)&&!unsaved(m).length&&!agentRunning(m)))return;
+  const n=$(`[data-note="${k}"]`);if(n){m.notes=m.notes||{};m.notes[k]=n.value.trim()}runAgent(m,STEPS.findIndex(x=>x[0]===k))},
+ vplay:(id,el)=>{if(UI.video.timer){stopVideo();return}if(UI.video.i>=slides.length-1)showSlide(0);el.textContent='⏸ Pause';UI.video.timer=setInterval(()=>{if(UI.video.i>=slides.length-1)stopVideo();else showSlide(UI.video.i+1)},2500)},
+ vstep:d=>{stopVideo();showSlide(UI.video.i+Number(d))},
+ submitModule:id=>{const m=mod(id);if(!guard(moduleEditable(m)&&moduleReady(m)))return;const re=m.status==='Changes Requested';
+  confirmBox(re?'Resubmit module':'Submit module',`Send the complete package of "${m.name}" to ${USERS[prod(m.productId).ownerId].name}? Editing will be locked.`,re?'Resubmit':'Submit',()=>{
+   m.version++;m.status=re?'Resubmitted':'Pending Approval';m.feedback='';if(re)hist(m,'Resubmitted');else{hist(m,'Submitted');hist(m,'Pending Approval')}
+   m.versions.push({v:m.version,at:nowISO(),status:m.status,feedback:'',reqs:clone(m.reqs)});log(`${re?'Resubmitted':'Submitted'} module "${m.name}" for approval`,m.productId);done(`Module package v${m.version} submitted.`)})},
+ snapshot:key=>{const [mid,n]=key.split('|'),m=mod(mid),v=m.versions.find(x=>x.v===+n);openModal(`${m.name} – version ${v.v}`,`<p>${badge(v.status)} <span class="muted small">${stamp(v.at)}</span></p>${v.feedback?`<div class="note n-warn">${esc(v.feedback)}</div>`:''}<h3>Detailed requirements as submitted</h3>${reqReadonly(v.reqs)}<h3>PRD as submitted</h3>${prdView(m,v.reqs)}`,{cancel:'Close',wide:true})},
+ editSprint:id=>{if(guard(isBA()&&approvedModules().length&&(!id||spr(id).status!=='Completed')))sprintModal(id||null)},
+ viewSprint:id=>{const s=spr(id);openModal(s.name,`<dl class="kv">${s.goal?`<dt>Goal</dt><dd>${esc(s.goal)}</dd>`:''}<dt>Dates</dt><dd>${fdate(s.start)} to ${fdate(s.end)}</dd><dt>Status</dt><dd>${badge(s.status)}</dd></dl>${table(['Requirement ID','Requirement','Module','Test cases'],s.reqIds.map(r=>{const x=findReq(r);return `<tr><td>${r}</td><td>${esc(x.r.title)}</td><td>${esc(x.m.name)}</td><td>${S.testcases.filter(t=>t.reqId===r).length}</td></tr>`}),'No requirements in this sprint.')}`,{cancel:'Close',wide:true})},
+ sprintStatus:key=>{const [id,st]=key.split('|'),s=spr(id);const flow={'In Progress':'Planned',Completed:'In Progress'};if(!guard(isBA()&&s.status===flow[st]&&s.reqIds.length))return;
+  if(st==='Completed'){const why=doneBlock(s);if(why){toast('Cannot complete: '+why,true);return}}
+  const open=S.testcases.filter(t=>t.sprintId===id&&t.exec==='Not Executed').length;
+  confirmBox('Change sprint status',`Move "${s.name}" to ${st}?${st==='Completed'?`\nCompleted sprints cannot be edited.${open?` ${plural(open,'test case')} not executed yet.`:''}`:''}`,'Confirm',()=>{s.status=st;log(`Sprint "${s.name}" is now ${st}`,mod(s.moduleIds[0]).productId);done(`Sprint is now ${st}.`)})},
+ openCases:id=>{UI.filters.tc={q:'',sprintId:sprintCases(id).length?id:'',moduleId:'',exec:''};UI.genSprint=id;UI.execSprint=id;go('#/sprints/cases')},
+ genTC:()=>{const s=spr(UI.genSprint);if(!guard(isBA()&&s?.reqIds.length&&UI.tcGen?.state!=='running'))return;
+  const rows=agentCases(s);if(!rows.length){toast('Nothing new: every requirement in this sprint already has its test cases.',true);return}
+  UI.tcGen={sid:s.id,step:0,state:'running',n:rows.length,reqs:s.reqIds.length};render();
+  const tick=()=>{const g=UI.tcGen;if(!g||g.sid!==s.id||g.state!=='running')return;g.step++;
+   if(g.step<4){if(route()[0]==='sprints')render();setTimeout(tick,900);return}
+   rows.forEach(t=>{t.id=nextId('tc','TC-',4);S.testcases.push(t)});UI.filters.tc={q:'',sprintId:s.id,moduleId:'',exec:''};UI.execSprint=s.id;
+   (S.staged||(S.staged={}))[s.id]={n:rows.length,at:nowISO()};g.state='done';
+   log(`Agent generated ${rows.length} test cases for "${s.name}"`,mod(s.moduleIds[0]).productId);save();render();toast(`${plural(rows.length,'test case')} generated. The Excel sheet is shown below.`)};
+  setTimeout(tick,900)},
+ viewTC:id=>{const t=tcRow(S.testcases.find(x=>x.id===id));openModal(t.id,`<p class="small muted">Source: ${t.src==='Manual'?'Added manually':'Generated by the agent'}</p><dl class="kv">${TC_COLS.map(([k,l])=>`<dt>${l}</dt><dd>${esc(t[k])||'—'}</dd>`).join('')}</dl>`,{cancel:'Close',wide:true,ok:'Edit Test Case',left:btn('Change Requirement '+t.reqId,'reqChange',t.reqId,''),onOk:()=>tcModal(id)})},
+ editTC:id=>{if(guard(isBA()))tcModal(id||null)},
+ reqChange:rid=>{if(guard(isBA()))changeModal(rid||'')},
+ reviewChange:id=>reviewChange(id),
+ discardChange:id=>{const c=S.changes.find(x=>x.id===id);if(!guard(isBA()&&c&&c.status!=='Published'&&c.status!=='Discarded'))return;confirmBox('Discard change',`Discard ${c.id}? Nothing will be changed.`,'Discard',()=>{clearTimeout(UI.crT);c.status='Discarded';log(`Discarded ${c.id}`,mod(c.moduleId).productId);done(`${c.id} discarded.`)},'danger')},
+ devBuild:()=>{const s=spr(UI.execSprint);if(!guard(isBA()&&s&&s.status==='In Progress'&&s.reqIds.length&&s.dev?.state!=='running'))return;
+  const fix=s.dev?.state==='done'&&failedOf(s.id).length>0;if(s.dev?.state==='done'&&!fix)return;
+  const build=(s.dev?.build||0)+1;s.dev={build,state:'running',step:0,fix,at:nowISO()};save();render();
+  const tick=()=>{const d=s.dev;if(!d||d.state!=='running')return;d.step++;
+   if(d.step<4){save();if(route()[0]==='development')render();setTimeout(tick,800);return}
+   d.state='done';d.at=nowISO();if(fix)failedOf(s.id).forEach(t=>{t.exec='Not Executed';t.actual=''});
+   log(`Agent built ${fix?'defect fixes for ':''}"${s.name}" (build ${build})`,mod(s.moduleIds[0]).productId);save();render();toast(`Build ${build} is ready in the test environment.`)};
+  setTimeout(tick,800)},
+ agentExec:(id,el)=>{const s=spr(UI.execSprint),list=s?toRun(s.id):[];if(!guard(isBA()&&list.length&&s.dev?.state==='done'))return;
+  el.disabled=true;let i=0;const tick=()=>{el.textContent=`⏳ Agent executing ${i} of ${list.length}…`};tick();
+  const timer=setInterval(()=>{if(i<list.length){agentRun(list[i++]);tick();return}clearInterval(timer);
+   const n=e=>list.filter(t=>t.exec===e).length;
+   log(`Agent executed ${list.length} test cases in "${s.name}": ${n('Pass')} pass, ${n('Fail')} fail, ${n('Blocked')} blocked`,mod(s.moduleIds[0]).productId);
+   save();render();toast(`Agent executed ${plural(list.length,'test case')}: ${n('Pass')} Pass, ${n('Fail')} Fail, ${n('Blocked')} Blocked.`,n('Fail')+n('Blocked')>0)},Math.max(40,1200/list.length))},
+ download:()=>{const list=filteredTC();if(list.length&&saveXlsx(list.map(tcRow),tcFile()))toast(`Downloaded ${plural(list.length,'test case')}.`)}
+};
+function saveXlsx(rows,name){
+ try{const blob=new Blob(buildXlsx(rows),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true}
+ catch(e){console.error(e);toast('Could not create the Excel file.',true);return false}}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');
+ if(b){if(b.tagName==='A')e.preventDefault();if(!b.disabled)A[b.dataset.act](b.dataset.id,b);return}
+ if(!e.target.closest('.side'))$('.side')?.classList.remove('open');
+ else if(e.target.closest('.side a'))$('.side').classList.remove('open')});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ if(f.classList.contains('modal')){if(modalSubmit)modalSubmit(f);return}
+ if(f.id==='productForm')return saveProduct(f);
+ if(f.classList.contains('reqForm')){const m=mod(f.dataset.mid);if(!guard(moduleEditable(m)&&!agentRunning(m)))return;
+  collectReqs(f);const bad=[];
+  $$('.rqblock',f).forEach(b=>{const q=findReq(b.dataset.rid).r,d=UI.drafts[q.id]||D(q),ok=d.descs.some(x=>x.trim());const t=$('textarea.dsc',b);if(t)t.classList.toggle('invalid',!ok);if(!ok){bad.push(q.id);b.open=true}});
+  if(bad.length){$('.err',f).textContent='Add at least one requirement description for: '+bad.join(', ')+'.';toast('Please add the missing requirement descriptions.',true);return}
+  let changed=false;m.reqs.forEach(q=>{const d=UI.drafts[q.id];if(!d)return;q.details={descs:d.descs.map(x=>x.trim()).filter(Boolean),files:d.files,comment:d.comment.trim()};delete UI.drafts[q.id];changed=true});
+  if(!changed&&m.prd&&m.html&&m.video){toast('No changes to save.');return}
+  toast('Requirements saved. The requirement agent has started.');runAgent(m,0)}});
+document.addEventListener('input',e=>{
+ const t=e.target;t.classList.remove('invalid');
+ if(t.dataset.filter&&t.tagName==='INPUT'){const [g,k]=t.dataset.filter.split('.');UI.filters[g][k]=t.value;const pos=t.selectionStart;render();const n=$(`[data-filter="${g}.${k}"]`);n.focus();n.setSelectionRange(pos,pos)}
+ const f=t.closest('.reqForm');
+ if(f){if(t.classList.contains('dsc'))grow(t);collectReqs(f);$$('.rqblock',f).forEach(b=>$('.unsaved',b).hidden=!UI.drafts[b.dataset.rid]);
+  const s=$('[data-act="submitModule"]');if(s)s.disabled=!moduleReady(mod(f.dataset.mid))}});
+document.addEventListener('toggle',e=>{const id=e.target.dataset?.rq;if(id){e.target.open?UI.open.add(id):UI.open.delete(id);if(e.target.open)$$('textarea.dsc',e.target).forEach(grow)}},true);
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='roleSwitch'){S.user=t.value;UI.filters={};closeModal();save();go('#/dashboard');toast(`Switched to ${ROLE_LABEL[me().role]} – ${me().name}.`)}
+ else if(t.id==='scopeRel'){UI.release[t.dataset.id]=t.value;render()}
+ else if(t.classList.contains('attIn')){const f=t.closest('.reqForm'),rid=t.dataset.rid;collectReqs(f);const q=findReq(rid).r,d=UI.drafts[rid]||{...D(q),descs:[...D(q).descs]};
+  const big=[...t.files].filter(x=>x.size>5*1024*1024);[...t.files].filter(x=>x.size<=5*1024*1024).forEach(x=>{if(!d.files.some(y=>y.name===x.name))d.files=[...d.files,{name:x.name,size:x.size}]});
+  UI.drafts[rid]=d;UI.open.add(rid);render();toast(big.length?`${big.map(x=>x.name).join(', ')} is larger than 5 MB and was not attached.`:'Attachment added. Save to keep it.',!!big.length)}
+ else if(t.id==='genSprint')UI.genSprint=t.value;
+ else if(t.id==='execSprint'){UI.execSprint=t.value;render()}
+ else if(t.dataset.filter&&t.tagName==='SELECT'){const [g,k]=t.dataset.filter.split('.');UI.filters[g][k]=t.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+window.addEventListener('hashchange',()=>{closeModal();render();window.scrollTo(0,0)});
+window.addEventListener('beforeunload',e=>{if(Object.keys(UI.drafts).length)e.preventDefault()});
+load();S.sprints.forEach(x=>{if(x.dev?.state==='running')x.dev.state='done'});S.changes=S.changes||[];S.seq.cr=S.seq.cr||0;render();
+S.changes.filter(c=>c.status==='Processing').forEach(runChange);
+S.modules.filter(agentRunning).forEach(m=>agentTick(m.id));
+new MutationObserver(()=>$$('textarea.dsc').forEach(t=>{if(!t.dataset.g&&t.offsetParent){t.dataset.g=1;grow(t)}})).observe(document.body,{childList:true,subtree:true});
+</script>
+</body>
+</html>
